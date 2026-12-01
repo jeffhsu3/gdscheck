@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 mod asap7;
+mod cfet;
 mod engine;
 #[allow(non_snake_case)]
 mod gf180mcuD;
@@ -40,6 +41,7 @@ fn main() {
 
     match pdk.name.as_str() {
         "ASAP7" => asap7::generate(&pdk),
+        "CFET" => cfet::generate(&pdk),
         "GT3" => gt::generate(&pdk, &gt::GT3),
         "GT2N" => gt::generate(&pdk, &gt::GT2N),
         "IHP SG13G2" => ihp_sg13g2::generate(&pdk),

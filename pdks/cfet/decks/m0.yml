@@ -1,0 +1,63 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# M0 (cfet.lydrc; GT2N's rules).
+#
+# M0.3 is `space(12.nm, euclidian).with_angle(0)`, the horizontal edges that face
+# each other and the corners.  M0.5 is the corner-to-corner spacing of two wires
+# that face each other nowhere, which holds two corners exactly in line to its
+# 15 nm as well.
+rules:
+  - id: M0.1
+    check: exact_width
+    layers: [M0]
+    value: 0.012
+    params:
+      facing: y
+  - id: M0.2
+    check: min_width
+    layers: [M0]
+    value: 0.024
+    params:
+      facing: x
+  - id: M0.3
+    check: min_space
+    layers: [M0]
+    value: 0.012
+    params:
+      facing: y
+  - id: M0.3
+    check: min_notch
+    layers: [M0]
+    value: 0.012
+    params:
+      facing: y
+  - id: M0.3
+    check: min_space
+    layers: [M0]
+    value: 0.012
+    params:
+      facing: none
+  - id: M0.4
+    check: min_space
+    layers: [M0]
+    value: 0.017
+    params:
+      facing: x
+  - id: M0.4
+    check: min_notch
+    layers: [M0]
+    value: 0.017
+    params:
+      facing: x
+  - id: M0.5
+    check: min_space
+    layers: [M0]
+    value: 0.015
+    params:
+      facing: none
+  - id: M0.6
+    check: forbidden
+    layers: [M0Bent]
+    value: 0.0

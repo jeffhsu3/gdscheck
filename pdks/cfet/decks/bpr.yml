@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# BPR, the buried power rail (cfet.lydrc; BPR.1 and BPR.4 are GT2N's).
+#
+# BPR.2 is CFET's: one rail per edge of the 120 nm row, so 88 nm between rails
+# where GT2N's two-band row leaves 112.  It is a vertical spacing, read between
+# rails and inside one.
+rules:
+  - id: BPR.1
+    check: exact_width
+    layers: [BPR]
+    value: 0.032
+    params:
+      facing: y
+  - id: BPR.2
+    check: min_space
+    layers: [BPR]
+    value: 0.088
+    params:
+      facing: y
+  - id: BPR.2
+    check: min_notch
+    layers: [BPR]
+    value: 0.088
+    params:
+      facing: y
+  - id: BPR.4
+    check: forbidden
+    layers: [BPRBent]
+    value: 0.0

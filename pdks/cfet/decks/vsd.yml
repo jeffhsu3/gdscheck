@@ -1,0 +1,105 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# VSD and VSDB, the vias from a contact up to M0 (cfet.lydrc).  VSD is GT2N's and
+# rises from the top contact.  VSDB is CFET's and rises from the bottom contact,
+# beside the top tier: it answers to VSD's rules against SDCON_B, and to two of
+# its own.
+#
+# VSDB.6 and VSDB.7 keep the deep via off the tier it passes, 6 nm from the top
+# sheet and 4 nm from the top contact, every way.  An overlap or a touch is the
+# same violation (`VsdbOnActT` and `VsdbOnSdcon` in pdk.yml).
+rules:
+  - id: VSD.1
+    check: exact_width
+    layers: [VSD]
+    value: 0.013
+    params:
+      facing: x
+  - id: VSD.2
+    check: exact_width
+    layers: [VSD]
+    value: 0.012
+    params:
+      facing: y
+  - id: VSD.3
+    check: forbidden
+    layers: [VSDBent]
+    value: 0.0
+  - id: VSD.4
+    check: forbidden
+    layers: [VSDOutsideContact]
+    value: 0.0
+  - id: VSD.5
+    check: forbidden
+    layers: [VSDOutsideM0]
+    value: 0.0
+  - id: VSD.C.1
+    check: min_enclosure
+    layers: [SDCON, VSD]
+    value: 0.001
+    params:
+      facing: x
+      interacting_only: 1
+  - id: VSD.M0.1
+    check: min_enclosure
+    layers: [M0, VSD]
+    value: 0.004
+    params:
+      facing: x
+      interacting_only: 1
+  - id: VSDB.1
+    check: exact_width
+    layers: [VSDB]
+    value: 0.013
+    params:
+      facing: x
+  - id: VSDB.2
+    check: exact_width
+    layers: [VSDB]
+    value: 0.012
+    params:
+      facing: y
+  - id: VSDB.3
+    check: forbidden
+    layers: [VSDBBent]
+    value: 0.0
+  - id: VSDB.4
+    check: forbidden
+    layers: [VSDBOutsideContact]
+    value: 0.0
+  - id: VSDB.5
+    check: forbidden
+    layers: [VSDBOutsideM0]
+    value: 0.0
+  - id: VSDB.C.1
+    check: min_enclosure
+    layers: [SDCON_B, VSDB]
+    value: 0.001
+    params:
+      facing: x
+      interacting_only: 1
+  - id: VSDB.M0.1
+    check: min_enclosure
+    layers: [M0, VSDB]
+    value: 0.004
+    params:
+      facing: x
+      interacting_only: 1
+  - id: VSDB.6
+    check: min_space
+    layers: [VSDB, ACT_T]
+    value: 0.006
+  - id: VSDB.6
+    check: forbidden
+    layers: [VsdbOnActT]
+    value: 0.0
+  - id: VSDB.7
+    check: min_space
+    layers: [VSDB, SDCON]
+    value: 0.004
+  - id: VSDB.7
+    check: forbidden
+    layers: [VsdbOnSdcon]
+    value: 0.0

@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# DUMMY, the diffusion break, and its two CFET variants (cfet.lydrc).
+#
+# DUMMY is GT2N's: the gate under it is inactive in both tiers.  DUMMY_B and
+# DUMMY_T are CFET's, the gate inactive in the bottom or the top tier only (a
+# split gate), and answer to DUMMY's three rules.
+rules:
+  - id: DUMMY.1
+    check: exact_width
+    layers: [DUMMY]
+    value: 0.014
+    params:
+      facing: x
+  - id: DUMMY.4
+    check: forbidden
+    layers: [DUMMYOutsideGate]
+    value: 0.0
+  - id: DUMMY.3
+    check: forbidden
+    layers: [DUMMYBent]
+    value: 0.0
+  - id: DUMMY_B.1
+    check: exact_width
+    layers: [DUMMY_B]
+    value: 0.014
+    params:
+      facing: x
+  - id: DUMMY_B.4
+    check: forbidden
+    layers: [DUMMY_BOutsideGate]
+    value: 0.0
+  - id: DUMMY_B.3
+    check: forbidden
+    layers: [DUMMY_BBent]
+    value: 0.0
+  - id: DUMMY_T.1
+    check: exact_width
+    layers: [DUMMY_T]
+    value: 0.014
+    params:
+      facing: x
+  - id: DUMMY_T.4
+    check: forbidden
+    layers: [DUMMY_TOutsideGate]
+    value: 0.0
+  - id: DUMMY_T.3
+    check: forbidden
+    layers: [DUMMY_TBent]
+    value: 0.0

@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# V1 (cfet.lydrc; GT2N's rules).  V1.1 and V1.2 are minimum sizes, where V0's are
+# exact.  V1.6 is corner to corner.
+rules:
+  - id: V1.1
+    check: min_width
+    layers: [V1]
+    value: 0.014
+    params:
+      facing: x
+  - id: V1.2
+    check: min_width
+    layers: [V1]
+    value: 0.012
+    params:
+      facing: y
+  - id: V1.6
+    check: min_space
+    layers: [V1]
+    value: 0.018
+    params:
+      facing: none
+  - id: V1.7
+    check: forbidden
+    layers: [V1OutsideM1]
+    value: 0.0
+  - id: V1.8
+    check: forbidden
+    layers: [V1OutsideM2]
+    value: 0.0
+  - id: V1.M1.EN
+    check: min_enclosure
+    layers: [M1, V1]
+    value: 0.004
+    params:
+      facing: y
+      interacting_only: 1
+  - id: V1.M2.EN
+    check: min_enclosure
+    layers: [M2, V1]
+    value: 0.004
+    params:
+      facing: x
+      interacting_only: 1

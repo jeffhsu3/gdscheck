@@ -1,0 +1,252 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# CFET, a complementary-FET technology derived from GT2N: the NMOS nanosheets stacked
+# over the PMOS ones on one gate, the power on buried rails.  No CFET PDK is public;
+# this is chipforge_cfet's, which keeps what GT2N defines that stacking does not change
+# - the 14 nm gate on a 42 nm pitch, DUMMY, GCUT, VG, M0 to M2, BPR, VSD and the 16 nm
+# SDCON, on GT2N's GDS numbers - and adds what stacking needs on GDS 100 to 114: a
+# sheet layer per tier, a diffusion break per tier, the bottom tier's contact and the
+# vias that pass a tier.  Its rules are extrapolated, not GT2N's and not a foundry's.
+#
+# The decks translate chipforge_cfet's KLayout deck, decks/cfet.lydrc, rule for rule:
+# one deck per layer family, the ids as that deck gives them.  That deck marks a rule
+# [GT2N] where it is the GT2N runset's and [CFET] where it is an addition; the decks
+# here say which is which.  A [GT2N] rule is read as cfet.lydrc words it, which is not
+# always as pdks/gt2n reads the runset: an active may end anywhere on a diffusion break
+# (ACT_T.6), a cut's end is checked against the live gate's own edges (GCUT.7), and the
+# gates answer to their spacing alone, with no pitch frame (GATE.2).
+#
+# The PDK stands alone: a PDK extends one level, and gt2n already extends gt3.  It
+# checks geometry only.  chipforge_cfet's LVS deck is not translated.  See
+# docs/source/pdks/cfet.rst for the audit against the KLayout deck.
+name: CFET
+version: "0.1"
+
+suites:
+  - name: main
+    path: suites/main.yml
+    description: Every deck, as cfet.lydrc runs them
+
+decks:
+  - name: bpr
+    path: decks/bpr.yml
+    description: Buried power rail
+  - name: gate
+    path: decks/gate.yml
+    description: Gate
+  - name: dummy
+    path: decks/dummy.yml
+    description: Diffusion break, both tiers or one
+  - name: gcut
+    path: decks/gcut.yml
+    description: Gate cut
+  - name: act
+    path: decks/act.yml
+    description: Active, top and bottom tier
+  - name: sdcon
+    path: decks/sdcon.yml
+    description: Source/drain contact, top and bottom tier
+  - name: vsd
+    path: decks/vsd.yml
+    description: Via contact to M0, from either tier
+  - name: vbpr
+    path: decks/vbpr.yml
+    description: Via contact to BPR, from either tier
+  - name: vmerge
+    path: decks/vmerge.yml
+    description: Via top contact to bottom contact
+  - name: vg
+    path: decks/vg.yml
+    description: Gate contact
+  - name: m0
+    path: decks/m0.yml
+    description: Metal 0
+  - name: v0
+    path: decks/v0.yml
+    description: Via 0
+  - name: m1
+    path: decks/m1.yml
+    description: Metal 1
+  - name: v1
+    path: decks/v1.yml
+    description: Via 1
+  - name: m2
+    path: decks/m2.yml
+    description: Metal 2
+
+virtual_layers:
+  # GATE.2: a gate missing from a row, as pdks/gt2n reads it.  Closing the gates along
+  # x fills every space between two that face each other within 1 µm; less the gates
+  # and the 28 nm spaces either side of each, what is left is a space wider than
+  # GATE.2's.  A row's ends and the space between rows are never filled.
+  GateRun: GATE grow_x 0.5 shrink_x 0.5
+  GateMissing: GateRun not (GATE grow_x 0.014)
+
+  # cfet.lydrc's own derived layers: the sheets of both tiers, and the gate no
+  # diffusion break covers.
+  ActAll: ACT_T or ACT_B
+  GateNoDummy: GATE not DUMMY
+
+  # "May not bend" and "must be rectangular": `non_rectangles`.  The KLayout deck reads
+  # each drawn polygon (`dup.raw`), this reads the merged layer; see the audit.
+  BPRBent: BPR not_rectangle
+  GATEBent: GATE not_rectangle
+  DUMMYBent: DUMMY not_rectangle
+  DUMMY_BBent: DUMMY_B not_rectangle
+  DUMMY_TBent: DUMMY_T not_rectangle
+  GCUTBent: GCUT not_rectangle
+  ACT_TBent: ACT_T not_rectangle
+  ACT_BBent: ACT_B not_rectangle
+  SDCONBent: SDCON not_rectangle
+  SDCON_BBent: SDCON_B not_rectangle
+  VSDBent: VSD not_rectangle
+  VSDBBent: VSDB not_rectangle
+  M0Bent: M0 not_rectangle
+  M1Bent: M1 not_rectangle
+  M2Bent: M2 not_rectangle
+
+  # KLayout's `interacting` counts a touch and is `interacting` here; `overlapping`,
+  # `not_overlapping` and `not_inside` are their namesakes.
+  DUMMYOutsideGate: DUMMY not_inside GATE
+  DUMMY_BOutsideGate: DUMMY_B not_inside GATE
+  DUMMY_TOutsideGate: DUMMY_T not_inside GATE
+  GcutOffGate: GCUT not_overlapping GATE
+  GcutOnAct: GCUT interacting ActAll
+  VSDOutsideContact: VSD not_inside SDCON
+  VSDOutsideM0: VSD not_inside M0
+  VSDBOutsideContact: VSDB not_inside SDCON_B
+  VSDBOutsideM0: VSDB not_inside M0
+  VBPROnGcut: VBPR overlapping GCUT
+  VBPROutsideContact: VBPR not_inside SDCON_B
+  VBPROffBpr: VBPR not_overlapping BPR
+  VBPRTOnGcut: VBPRT overlapping GCUT
+  VBPRTOutsideContact: VBPRT not_inside SDCON
+  VBPRTOffBpr: VBPRT not_overlapping BPR
+  VmergeOutsideSdcon: VMERGE not_inside SDCON
+  VmergeOutsideSdconB: VMERGE not_inside SDCON_B
+  VgOnGcutDummy: VG interacting (GCUT or DUMMY)
+  VgOutsideGate: VG not_inside GATE
+  VgOutsideM0: VG not_inside M0
+  V0OutsideM0: V0 not_inside M0
+  V0OutsideM1: V0 not_inside M1
+  V1OutsideM1: V1 not_inside M1
+  V1OutsideM2: V1 not_inside M2
+
+  # GCUT.7: a cut's vertical edge may not lie on a live gate's.  The KLayout deck
+  # selects the cut's vertical edges that interact with the vertical edges of the
+  # gate no DUMMY covers, and so does this: an edge that meets one at a point counts.
+  GCUT.edges: GCUT edges
+  GcutVEdges: GCUT.edges with_angle min 90.0 max 90.0
+  GateLiveVEdges: (GateNoDummy edges) with_angle min 90.0 max 90.0
+  GcutVEdgesInGate: GcutVEdges interacting_edges GateLiveVEdges
+
+  # ACT_T.6 and ACT_B.6: an active ends inside a diffusion break, DUMMY's or its own
+  # tier's.  As the KLayout deck words it, an end that touches a break anywhere passes;
+  # pdks/gt2n's ACT.6 asks for the whole edge.
+  ACT_T.edges: ACT_T edges
+  ACT_TVEdges: ACT_T.edges with_angle min 90.0 max 90.0
+  ACT_TVEdgesOffDummy: ACT_TVEdges not_interacting (DUMMY or DUMMY_T)
+  ACT_B.edges: ACT_B edges
+  ACT_BVEdges: ACT_B.edges with_angle min 90.0 max 90.0
+  ACT_BVEdgesOffDummy: ACT_BVEdges not_interacting (DUMMY or DUMMY_B)
+
+  # SDCON.2 and SDCON_B.2 exempt the rail contacts from each other: a contact on a rail
+  # via runs to the row's edge, where it meets the mirrored row's contact of its net.
+  # A rail contact is one a rail via touches; the rest are signal contacts.
+  SDCONRail: SDCON interacting VBPRT
+  SDCONSignal: SDCON not_interacting VBPRT
+  SDCON_BRail: SDCON_B interacting VBPR
+  SDCON_BSignal: SDCON_B not_interacting VBPR
+
+  # A deep via passes the other tier: it may not land on that tier's sheet or contact.
+  # KLayout's `separation` already flags two shapes that abut, so its `overlapping`
+  # companion needs to add only the overlap; `min_space` passes shapes that abut along
+  # a run, so the companion here is `interacting`, which a touch satisfies.  VBPRT.7
+  # has no overlap companion in the KLayout deck, so here it flags the touch alone.
+  VsdbOnActT: VSDB interacting ACT_T
+  VsdbOnSdcon: VSDB interacting SDCON
+  VbprtOnSdconB: VBPRT interacting SDCON_B
+  VbprtAbutsActB: VBPRT interacting ACT_B not_overlapping ACT_B
+  VgOnAct: VG overlapping ActAll
+
+  # The other two-layer spacings are measured across one axis, where two shapes that
+  # abut share a stretch of edge: the horizontal edges for a vertical spacing, the
+  # vertical ones for a horizontal spacing.  KLayout's `separation` flags that zero
+  # gap and `min_space` does not, so each such rule also forbids the shared stretch.
+  GcutActAbut: (GCUT edges with_angle min 0.0 max 0.0) and (ActAll edges with_angle min 0.0 max 0.0)
+  ACT_TBprAbut: (ACT_T edges with_angle min 0.0 max 0.0) and (BPR edges with_angle min 0.0 max 0.0)
+  ACT_BBprAbut: (ACT_B edges with_angle min 0.0 max 0.0) and (BPR edges with_angle min 0.0 max 0.0)
+  SDCONGateAbut: (SDCON edges with_angle min 90.0 max 90.0) and (GATE edges with_angle min 90.0 max 90.0)
+  SDCON_BGateAbut: (SDCON_B edges with_angle min 90.0 max 90.0) and (GATE edges with_angle min 90.0 max 90.0)
+  VgActAbut: (VG edges with_angle min 0.0 max 0.0) and (ActAll edges with_angle min 0.0 max 0.0)
+
+layers:
+  # GT2N's layers, on GT2N's numbers.
+  - name: GATE
+    gds_layer: 3
+    gds_datatype: 0
+  - name: DUMMY
+    gds_layer: 4
+    gds_datatype: 0
+  - name: GCUT
+    gds_layer: 5
+    gds_datatype: 0
+  - name: BPR
+    gds_layer: 8
+    gds_datatype: 0
+  - name: VBPR
+    gds_layer: 9
+    gds_datatype: 0
+  - name: SDCON
+    gds_layer: 10
+    gds_datatype: 0
+  - name: VSD
+    gds_layer: 11
+    gds_datatype: 0
+  - name: VG
+    gds_layer: 12
+    gds_datatype: 0
+  - name: M0
+    gds_layer: 20
+    gds_datatype: 0
+  - name: V0
+    gds_layer: 22
+    gds_datatype: 0
+  - name: M1
+    gds_layer: 25
+    gds_datatype: 0
+  - name: V1
+    gds_layer: 27
+    gds_datatype: 0
+  - name: M2
+    gds_layer: 30
+    gds_datatype: 0
+  # The stack: the bottom tier's sheets (PMOS) and the top tier's (NMOS), a diffusion
+  # break in one tier only, the bottom tier's contact, a top contact's via down to a
+  # rail, a bottom contact's via up to M0, and the via that joins the two contacts.
+  - name: ACT_B
+    gds_layer: 100
+    gds_datatype: 0
+  - name: ACT_T
+    gds_layer: 101
+    gds_datatype: 0
+  - name: DUMMY_B
+    gds_layer: 102
+    gds_datatype: 0
+  - name: DUMMY_T
+    gds_layer: 103
+    gds_datatype: 0
+  - name: SDCON_B
+    gds_layer: 110
+    gds_datatype: 0
+  - name: VBPRT
+    gds_layer: 112
+    gds_datatype: 0
+  - name: VSDB
+    gds_layer: 113
+    gds_datatype: 0
+  - name: VMERGE
+    gds_layer: 114
+    gds_datatype: 0

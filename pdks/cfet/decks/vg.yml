@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# VG, the gate contact (cfet.lydrc; GT2N's rules, the active being either tier's).
+#
+# VG.ACT.1 is `separation(act, 6.nm, euclidian).with_angle(0)` with an
+# `overlapping` companion: the horizontal edges that face each other and the
+# corners, and a contact over a sheet.  A contact that abuts a sheet shares an
+# edge with it, which the rule forbids as well.
+rules:
+  - id: VG.1
+    check: exact_width
+    layers: [VG]
+    value: 0.014
+    params:
+      facing: x
+  - id: VG.2
+    check: exact_width
+    layers: [VG]
+    value: 0.012
+    params:
+      facing: y
+  - id: VG.3
+    check: forbidden
+    layers: [VgOnGcutDummy]
+    value: 0.0
+  - id: VG.5
+    check: forbidden
+    layers: [VgOutsideGate]
+    value: 0.0
+  - id: VG.M0.1
+    check: forbidden
+    layers: [VgOutsideM0]
+    value: 0.0
+  - id: VG.M0.2
+    check: min_enclosure
+    layers: [M0, VG]
+    value: 0.004
+    params:
+      facing: x
+      interacting_only: 1
+  - id: VG.ACT.1
+    check: min_space
+    layers: [VG, ActAll]
+    value: 0.006
+    params:
+      facing: y
+  - id: VG.ACT.1
+    check: min_space
+    layers: [VG, ActAll]
+    value: 0.006
+    params:
+      facing: none
+  - id: VG.ACT.1
+    check: forbidden
+    layers: [VgOnAct]
+    value: 0.0
+  - id: VG.ACT.1
+    check: forbidden
+    layers: [VgActAbut]
+    value: 0.0

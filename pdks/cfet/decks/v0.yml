@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# V0 (cfet.lydrc; GT2N's rules).  V0.6 is corner to corner.
+rules:
+  - id: V0.1
+    check: exact_width
+    layers: [V0]
+    value: 0.014
+    params:
+      facing: x
+  - id: V0.2
+    check: exact_width
+    layers: [V0]
+    value: 0.012
+    params:
+      facing: y
+  - id: V0.4
+    check: forbidden
+    layers: [V0OutsideM0]
+    value: 0.0
+  - id: V0.5
+    check: forbidden
+    layers: [V0OutsideM1]
+    value: 0.0
+  - id: V0.6
+    check: min_space
+    layers: [V0]
+    value: 0.018
+    params:
+      facing: none
+  - id: V0.M0.1
+    check: min_enclosure
+    layers: [M0, V0]
+    value: 0.004
+    params:
+      facing: x
+      interacting_only: 1
+  - id: V0.M1.1
+    check: min_enclosure
+    layers: [M1, V0]
+    value: 0.004
+    params:
+      facing: y
+      interacting_only: 1

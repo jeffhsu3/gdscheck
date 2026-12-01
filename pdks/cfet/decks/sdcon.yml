@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# SDCON and SDCON_B, the source/drain contact of the top tier and of the bottom
+# (cfet.lydrc).  SDCON is GT2N's layer, SDCON_B CFET's, on GT2N's rules, each
+# enclosing its own tier's sheet.
+#
+# .2 exempts two rail contacts from each other: a contact a rail via touches runs
+# to the row's edge and meets the mirrored row's there.  So it is measured among
+# the signal contacts, and from each of those to a rail contact (`SDCONSignal`
+# and `SDCONRail` in pdk.yml).  .ACT.1 uses the runset's 5 nm, as cfet.lydrc
+# does.  .GATE.1 forbids the edge a contact abutting a gate would share.
+rules:
+  - id: SDCON.1
+    check: exact_width
+    layers: [SDCON]
+    value: 0.016
+    params:
+      facing: x
+  - id: SDCON.2
+    check: min_space
+    layers: [SDCONSignal]
+    value: 0.02
+    params:
+      facing: y
+  - id: SDCON.2
+    check: min_notch
+    layers: [SDCONSignal]
+    value: 0.02
+    params:
+      facing: y
+  - id: SDCON.2
+    check: min_space
+    layers: [SDCONSignal, SDCONRail]
+    value: 0.02
+    params:
+      facing: y
+  - id: SDCON.3
+    check: forbidden
+    layers: [SDCONBent]
+    value: 0.0
+  - id: SDCON.ACT.1
+    check: min_enclosure
+    layers: [SDCON, ACT_T]
+    value: 0.005
+    params:
+      facing: y
+      interacting_only: 1
+  - id: SDCON.GATE.1
+    check: min_space
+    layers: [SDCON, GATE]
+    value: 0.006
+    params:
+      facing: x
+  - id: SDCON.GATE.1
+    check: forbidden
+    layers: [SDCONGateAbut]
+    value: 0.0
+  - id: SDCON_B.1
+    check: exact_width
+    layers: [SDCON_B]
+    value: 0.016
+    params:
+      facing: x
+  - id: SDCON_B.2
+    check: min_space
+    layers: [SDCON_BSignal]
+    value: 0.02
+    params:
+      facing: y
+  - id: SDCON_B.2
+    check: min_notch
+    layers: [SDCON_BSignal]
+    value: 0.02
+    params:
+      facing: y
+  - id: SDCON_B.2
+    check: min_space
+    layers: [SDCON_BSignal, SDCON_BRail]
+    value: 0.02
+    params:
+      facing: y
+  - id: SDCON_B.3
+    check: forbidden
+    layers: [SDCON_BBent]
+    value: 0.0
+  - id: SDCON_B.ACT.1
+    check: min_enclosure
+    layers: [SDCON_B, ACT_B]
+    value: 0.005
+    params:
+      facing: y
+      interacting_only: 1
+  - id: SDCON_B.GATE.1
+    check: min_space
+    layers: [SDCON_B, GATE]
+    value: 0.006
+    params:
+      facing: x
+  - id: SDCON_B.GATE.1
+    check: forbidden
+    layers: [SDCON_BGateAbut]
+    value: 0.0

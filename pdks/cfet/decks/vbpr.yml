@@ -1,0 +1,78 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# VBPR and VBPRT, the vias from a contact down to a rail (cfet.lydrc).  VBPR is
+# GT2N's and here drops from the bottom contact.  VBPRT is CFET's and drops from
+# the top contact, beside the bottom tier: it answers to VBPR's rules against
+# SDCON, and to two of its own.
+#
+# VBPRT.6 and VBPRT.7 keep the deep via off the tier it passes, 5 nm from the
+# bottom contact and 10 nm from the bottom sheet, every way.  cfet.lydrc gives
+# VBPRT.7 no overlap companion, so a via over a sheet is not its violation; one
+# that abuts a sheet is, as `separation` reads it (`VbprtAbutsActB` in pdk.yml).
+rules:
+  - id: VBPR.1
+    check: exact_width
+    layers: [VBPR]
+    value: 0.011
+    params:
+      facing: y
+  - id: VBPR.2
+    check: exact_width
+    layers: [VBPR]
+    value: 0.016
+    params:
+      facing: x
+  - id: VBPR.3
+    check: forbidden
+    layers: [VBPROnGcut]
+    value: 0.0
+  - id: VBPR.4
+    check: forbidden
+    layers: [VBPROutsideContact]
+    value: 0.0
+  - id: VBPR.5
+    check: forbidden
+    layers: [VBPROffBpr]
+    value: 0.0
+  - id: VBPRT.1
+    check: exact_width
+    layers: [VBPRT]
+    value: 0.011
+    params:
+      facing: y
+  - id: VBPRT.2
+    check: exact_width
+    layers: [VBPRT]
+    value: 0.016
+    params:
+      facing: x
+  - id: VBPRT.3
+    check: forbidden
+    layers: [VBPRTOnGcut]
+    value: 0.0
+  - id: VBPRT.4
+    check: forbidden
+    layers: [VBPRTOutsideContact]
+    value: 0.0
+  - id: VBPRT.5
+    check: forbidden
+    layers: [VBPRTOffBpr]
+    value: 0.0
+  - id: VBPRT.6
+    check: min_space
+    layers: [VBPRT, SDCON_B]
+    value: 0.005
+  - id: VBPRT.6
+    check: forbidden
+    layers: [VbprtOnSdconB]
+    value: 0.0
+  - id: VBPRT.7
+    check: min_space
+    layers: [VBPRT, ACT_B]
+    value: 0.01
+  - id: VBPRT.7
+    check: forbidden
+    layers: [VbprtAbutsActB]
+    value: 0.0

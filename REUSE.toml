@@ -39,6 +39,14 @@ SPDX-FileCopyrightText = "2026 aesc silicon"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
 [[annotations]]
+# The CFET mutants: chipforge_cfet's layouts, the *.gds.gz beside this table, each
+# with one shape changed, and what chipforge_cfet's KLayout deck and this PDK say of
+# it.  Written by gen/cfet/mutants.py.
+path = "tests/data/cfet/static/mutants.tsv"
+SPDX-FileCopyrightText = "2026 aesc silicon"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
 # DRC test cases from the GF180MCU PDK (libs.tech/klayout/tech/drc/testing/unit),
 # vendored unchanged apart from gzip - except nplus and pplus, where four TEXT
 # elements carrying a zero-length label were removed from each so gds21 can read the

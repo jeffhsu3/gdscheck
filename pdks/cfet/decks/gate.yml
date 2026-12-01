@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# GATE (cfet.lydrc; GT2N's rules).
+#
+# GATE.2 is an exact 28 nm horizontal space, which cfet.lydrc writes as
+# `space(projection) != 28.nm`.  That expression also reports every stretch of a
+# gate's side with no gate 28 nm away: the two ends of every row, so two markers on
+# any layout, and a gate that runs past its neighbour.  This deck reads the rule the
+# way pdks/gt2n does, less the pitch frame cfet.lydrc does not ask for: two gates too
+# close as a space, and two that face each other more than 28 nm apart as the gate
+# missing between them (`GateMissing` in pdk.yml).  A gate shorter than both its
+# neighbours leaves them facing 70 nm apart past its end and is reported; a row's
+# ends and a gate longer than its neighbours are not.
+rules:
+  - id: GATE.1
+    check: exact_width
+    layers: [GATE]
+    value: 0.014
+    params:
+      facing: x
+  - id: GATE.2
+    check: min_space
+    layers: [GATE]
+    value: 0.028
+    params:
+      facing: x
+  - id: GATE.2
+    check: min_notch
+    layers: [GATE]
+    value: 0.028
+    params:
+      facing: x
+  - id: GATE.2
+    check: forbidden
+    layers: [GateMissing]
+    value: 0.0
+  - id: GATE.4
+    check: forbidden
+    layers: [GATEBent]
+    value: 0.0

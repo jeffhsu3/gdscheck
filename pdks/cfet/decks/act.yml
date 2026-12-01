@@ -1,0 +1,111 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# ACT_T and ACT_B, the top tier's sheets (NMOS) and the bottom tier's (PMOS)
+# (cfet.lydrc).  Each tier answers to GT2N's ACT rules on its own layer; a top
+# sheet and a bottom sheet lie over one another and answer to nothing between
+# them.
+#
+# .3 is `space(30.nm, euclidian).with_angle(0)`: the horizontal edges that face
+# each other and the corners, so a vertical spacing with its notch and a
+# corner-to-corner one.  .6 is CFET's wording of GT2N's ACT.6: the sheet's
+# vertical edge must touch DUMMY or its own tier's break (`ACT_TVEdgesOffDummy`
+# in pdk.yml).  .BPR.1 forbids the edge an active abutting a rail would share.
+rules:
+  - id: ACT_T.1
+    check: min_width
+    layers: [ACT_T]
+    value: 0.008
+    params:
+      facing: y
+  - id: ACT_T.2
+    check: min_width
+    layers: [ACT_T]
+    value: 0.084
+    params:
+      facing: x
+  - id: ACT_T.3
+    check: min_space
+    layers: [ACT_T]
+    value: 0.03
+    params:
+      facing: y
+  - id: ACT_T.3
+    check: min_notch
+    layers: [ACT_T]
+    value: 0.03
+    params:
+      facing: y
+  - id: ACT_T.3
+    check: min_space
+    layers: [ACT_T]
+    value: 0.03
+    params:
+      facing: none
+  - id: ACT_T.5
+    check: forbidden
+    layers: [ACT_TBent]
+    value: 0.0
+  - id: ACT_T.6
+    check: forbidden
+    layers: [ACT_TVEdgesOffDummy]
+    value: 0.0
+  - id: ACT_T.BPR.1
+    check: min_space
+    layers: [ACT_T, BPR]
+    value: 0.01
+    params:
+      facing: y
+  - id: ACT_T.BPR.1
+    check: forbidden
+    layers: [ACT_TBprAbut]
+    value: 0.0
+  - id: ACT_B.1
+    check: min_width
+    layers: [ACT_B]
+    value: 0.008
+    params:
+      facing: y
+  - id: ACT_B.2
+    check: min_width
+    layers: [ACT_B]
+    value: 0.084
+    params:
+      facing: x
+  - id: ACT_B.3
+    check: min_space
+    layers: [ACT_B]
+    value: 0.03
+    params:
+      facing: y
+  - id: ACT_B.3
+    check: min_notch
+    layers: [ACT_B]
+    value: 0.03
+    params:
+      facing: y
+  - id: ACT_B.3
+    check: min_space
+    layers: [ACT_B]
+    value: 0.03
+    params:
+      facing: none
+  - id: ACT_B.5
+    check: forbidden
+    layers: [ACT_BBent]
+    value: 0.0
+  - id: ACT_B.6
+    check: forbidden
+    layers: [ACT_BVEdgesOffDummy]
+    value: 0.0
+  - id: ACT_B.BPR.1
+    check: min_space
+    layers: [ACT_B, BPR]
+    value: 0.01
+    params:
+      facing: y
+  - id: ACT_B.BPR.1
+    check: forbidden
+    layers: [ACT_BBprAbut]
+    value: 0.0

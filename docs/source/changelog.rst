@@ -21,6 +21,9 @@ PDKs
 * New: GT2N (``gt2n``), Georgia Tech's 2 nm nanosheet PDK with backside power delivery,
   as GT3 with its own values. Its tech LEF also covers the backside, which a
   ``backside`` suite checks from BV0 to BRDL.
+* New: CFET (``cfet``), a GT2N-derived complementary-FET technology with the NMOS
+  sheets stacked over the PMOS ones, translated from chipforge_cfet's KLayout deck and
+  checked against it on five thousand mutated layouts. Suite ``main``.
 
 v0.2.1 (2026-11-09)
 -------------------

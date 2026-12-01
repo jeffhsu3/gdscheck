@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# VMERGE, the via from the top contact to the bottom one: a stacked drain
+# (cfet.lydrc; CFET's rules).  It lies inside both contacts.
+rules:
+  - id: VMERGE.1
+    check: exact_width
+    layers: [VMERGE]
+    value: 0.016
+    params:
+      facing: x
+  - id: VMERGE.2
+    check: exact_width
+    layers: [VMERGE]
+    value: 0.012
+    params:
+      facing: y
+  - id: VMERGE.3
+    check: forbidden
+    layers: [VmergeOutsideSdcon]
+    value: 0.0
+  - id: VMERGE.4
+    check: forbidden
+    layers: [VmergeOutsideSdconB]
+    value: 0.0
