@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Section F (chip level): any chip containing a repaired memory array (MEMARRAY
+# interacting REDROW or REDCOL) must include at least one valid EFUSE bank (>= 1 um2).
+rules:
+  - id: MEM.FUSE.1
+    check: min_count
+    layers: [EfuseValid]
+    value: 1.0
+    layer_params:
+      when: MemRepaired

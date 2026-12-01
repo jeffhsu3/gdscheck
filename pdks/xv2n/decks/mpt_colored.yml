@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Section E strict pre-colouring signoff (equivalent to drc_mpt_colored=1):
+# forbids uncoloured (datatype 0) shapes on all multi-patterned layers outside XVTGT.
+rules:
+  - id: M0.MP.COL.1
+    check: forbidden
+    layers: [M0.raw.d]
+    value: 0.0
+  - id: V0.MP.COL.1
+    check: forbidden
+    layers: [V0.raw.d]
+    value: 0.0
+  - id: V1.MP.COL.1
+    check: forbidden
+    layers: [V1.raw.d]
+    value: 0.0
+  - id: M2.MP.COL.1
+    check: forbidden
+    layers: [M2.raw.d]
+    value: 0.0
+  - id: V2.MP.COL.1
+    check: forbidden
+    layers: [V2.raw.d]
+    value: 0.0
+  - id: BV0.MP.COL.1
+    check: forbidden
+    layers: [BV0.raw.d]
+    value: 0.0

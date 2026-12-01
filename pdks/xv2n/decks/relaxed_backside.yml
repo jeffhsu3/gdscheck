@@ -1,0 +1,182 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Section B (backside): width / space / area / rectangle rules for BV2 through BRDL.
+# Geometry inside an XVTGT marker is metrology, not circuit, and is exempt (via *.d).
+rules:
+  # BV2 (ASML ArFi, 38 nm resolution)
+  - id: BV2.W.1
+    check: min_width
+    layers: [BV2.d]
+    value: 0.3
+    params:
+      facing: x
+  - id: BV2.W.2
+    check: exact_width
+    layers: [BV2.d]
+    value: 0.056
+    params:
+      facing: y
+  - id: BV2.S.1
+    check: min_space
+    layers: [BV2.d]
+    value: 0.056
+  - id: BV2.G.1
+    check: forbidden
+    layers: [BV2.dBent]
+    value: 0.0
+
+  # BM3 (Canon KrF in P1/P2, ASML KrF in P0; 360 nm drawn)
+  - id: BM3.W.1
+    check: min_width
+    layers: [BM3.d]
+    value: 0.36
+  - id: BM3.S.1
+    check: min_space
+    layers: [BM3.d]
+    value: 0.36
+    params:
+      facing: x
+  - id: BM3.S.1
+    check: min_notch
+    layers: [BM3.d]
+    value: 0.36
+    params:
+      facing: x
+  - id: BM3.S.1
+    check: min_space
+    layers: [BM3.d]
+    value: 0.36
+    params:
+      facing: y
+  - id: BM3.S.1
+    check: min_notch
+    layers: [BM3.d]
+    value: 0.36
+    params:
+      facing: y
+  - id: BM3.S.2
+    check: min_space
+    layers: [BM3.d]
+    value: 0.45
+    params:
+      facing: none
+  - id: BM3.A.1
+    check: min_area
+    layers: [BM3.d]
+    value: 0.2592
+
+  # BV3
+  - id: BV3.W.1
+    check: min_width
+    layers: [BV3.d]
+    value: 0.3
+    params:
+      facing: x
+  - id: BV3.W.2
+    check: min_width
+    layers: [BV3.d]
+    value: 0.3
+    params:
+      facing: y
+  - id: BV3.S.1
+    check: min_space
+    layers: [BV3.d]
+    value: 0.36
+  - id: BV3.G.1
+    check: forbidden
+    layers: [BV3.dBent]
+    value: 0.0
+
+  # BM4
+  - id: BM4.W.1
+    check: min_width
+    layers: [BM4.d]
+    value: 0.36
+  - id: BM4.S.1
+    check: min_space
+    layers: [BM4.d]
+    value: 0.36
+    params:
+      facing: x
+  - id: BM4.S.1
+    check: min_notch
+    layers: [BM4.d]
+    value: 0.36
+    params:
+      facing: x
+  - id: BM4.S.1
+    check: min_space
+    layers: [BM4.d]
+    value: 0.36
+    params:
+      facing: y
+  - id: BM4.S.1
+    check: min_notch
+    layers: [BM4.d]
+    value: 0.36
+    params:
+      facing: y
+  - id: BM4.S.2
+    check: min_space
+    layers: [BM4.d]
+    value: 0.45
+    params:
+      facing: none
+  - id: BM4.A.1
+    check: min_area
+    layers: [BM4.d]
+    value: 0.2592
+
+  # BV4
+  - id: BV4.W.1
+    check: min_width
+    layers: [BV4.d]
+    value: 1.4
+    params:
+      facing: x
+  - id: BV4.W.2
+    check: min_width
+    layers: [BV4.d]
+    value: 0.3
+    params:
+      facing: y
+  - id: BV4.S.1
+    check: min_space
+    layers: [BV4.d]
+    value: 0.36
+  - id: BV4.G.1
+    check: forbidden
+    layers: [BV4.dBent]
+    value: 0.0
+
+  # BRDL
+  - id: BRDL.W.1
+    check: min_width
+    layers: [BRDL.d]
+    value: 1.6
+  - id: BRDL.S.1
+    check: min_space
+    layers: [BRDL.d]
+    value: 1.6
+    params:
+      facing: x
+  - id: BRDL.S.1
+    check: min_notch
+    layers: [BRDL.d]
+    value: 1.6
+    params:
+      facing: x
+  - id: BRDL.S.1
+    check: min_space
+    layers: [BRDL.d]
+    value: 1.6
+    params:
+      facing: y
+  - id: BRDL.S.1
+    check: min_notch
+    layers: [BRDL.d]
+    value: 1.6
+    params:
+      facing: y

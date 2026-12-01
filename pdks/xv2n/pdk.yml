@@ -1,0 +1,825 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# XV2N ("cross-vendor 2 nm"), a fictional mix-and-match-aware PDK built on GT2N's
+# 2 nm nanosheet + backside-power stack, where some layers are exposed on Canon's
+# FPA-6400ES6a KrF scanner and the rest on ASML EUV / ArFi / KrF tools.
+#
+# Source of truth: fake_pdk/tech/xv2n.toml (profiles P0/P1/P2, corners opt/nom/pes).
+# Unchanged FEOL, MOL, M0-M11, and BV0-BM2 decks are shared with gt3 and gt2n.
+# XV2N adds:
+#   - Section B/C relaxed-pitch layer rules and overlay-corner via rules (V11-RDL,
+#     BV2-BRDL), exempting XVTGT metrology markers;
+#   - Profile P2 Canon-implant enclosure overrides (NSEL/PSEL/VT.3 at opt/nom/pes);
+#   - Section D chip-level in-die overlay target coverage (XV.TGT.1);
+#   - Section E DUV/EUV multi-patterning colouring rules (M0/V0/V1/M2/V2 EUV LELE,
+#     BV0 ArFi LELE; explicit mask datatypes 1..2 and uncoloured odd-cycle check);
+#   - Section F memory redundant row/column repair, MBIST/BISR wrapper, and chip-level
+#     eFuse repair rules scaled by cross-vendor SRAM overlay delta.
+name: XV2N
+version: "0.1"
+
+suites:
+  - name: main
+    path: suites/main.yml
+    description: Default P1 nominal (Canon fat/backside metals, block level)
+  - name: p0
+    path: suites/p0.yml
+    description: Profile P0 all-ASML reference (reproduces GT2N values, block level)
+  - name: p1_opt
+    path: suites/p1_opt.yml
+    description: Profile P1 optimistic overlay corner (block level)
+  - name: p1_nom
+    path: suites/p1_nom.yml
+    description: Profile P1 nominal overlay corner (block level)
+  - name: p1_pes
+    path: suites/p1_pes.yml
+    description: Profile P1 pessimistic overlay corner (block level)
+  - name: p2_opt
+    path: suites/p2_opt.yml
+    description: Profile P2 optimistic corner (P1 + implants on Canon, block level)
+  - name: p2_nom
+    path: suites/p2_nom.yml
+    description: Profile P2 nominal corner (P1 + implants on Canon, block level)
+  - name: p2_pes
+    path: suites/p2_pes.yml
+    description: Profile P2 pessimistic corner (P1 + implants on Canon, block level)
+  - name: cell
+    path: suites/cell.yml
+    description: Cell-level P1 nominal (standard cells, skips abutment/memory/chip rules)
+  - name: cell_p0
+    path: suites/cell_p0.yml
+    description: Cell-level P0 all-ASML reference (GT2N standard-cell baseline)
+  - name: cell_p2_opt
+    path: suites/cell_p2_opt.yml
+    description: Cell-level P2 optimistic corner (implant-on-Canon cell study)
+  - name: cell_p2_nom
+    path: suites/cell_p2_nom.yml
+    description: Cell-level P2 nominal corner (implant-on-Canon cell study)
+  - name: cell_p2_pes
+    path: suites/cell_p2_pes.yml
+    description: Cell-level P2 pessimistic corner (implant-on-Canon cell study)
+  - name: chip
+    path: suites/chip.yml
+    description: Chip-level P1 nominal (adds XV.TGT.1 target coverage and MEM.FUSE.1)
+  - name: mpt
+    path: suites/mpt.yml
+    description: DUV/EUV multi-patterning colouring rules (M0, V0, V1, M2, V2, BV0)
+  - name: mpt_colored
+    path: suites/mpt_colored.yml
+    description: Strict pre-colouring MPT signoff (forbids uncoloured dt 0 shapes)
+  - name: memory
+    path: suites/memory.yml
+    description: Memory redundancy, MBIST/BISR wrapper, and eFuse rules (P1 nominal)
+
+decks:
+  - name: offgrid
+    path: decks/offgrid.yml
+    description: Manufacturing grid, 0.5 nm (drawing layers and MPT colour masks)
+  - name: bpr
+    path: ../gt3/decks/bpr.yml
+    description: Buried power rail
+  - name: vbpr
+    path: ../gt2n/decks/vbpr.yml
+    description: Via BPR to SDCON
+  - name: gate
+    path: ../gt2n/decks/gate.yml
+    description: Gate
+  - name: dummy
+    path: ../gt2n/decks/dummy.yml
+    description: Diffusion-break gate marker
+  - name: gcut
+    path: ../gt3/decks/gcut.yml
+    description: Gate cut
+  - name: vg
+    path: ../gt2n/decks/vg.yml
+    description: Gate contact
+  - name: act
+    path: ../gt2n/decks/act.yml
+    description: Active
+  - name: npsel
+    path: ../gt3/decks/npsel.yml
+    description: N/P select (P0/P1 reference, 15 nm)
+  - name: vt
+    path: ../gt2n/decks/vt.yml
+    description: Threshold-voltage layers (P0/P1 reference, 15 nm)
+  - name: xv_implants_p2_opt
+    path: decks/xv_implants_p2_opt.yml
+    description: Implant and VT enclosures for profile P2 opt (20 nm)
+  - name: xv_implants_p2_nom
+    path: decks/xv_implants_p2_nom.yml
+    description: Implant and VT enclosures for profile P2 nom (23.5 nm)
+  - name: xv_implants_p2_pes
+    path: decks/xv_implants_p2_pes.yml
+    description: Implant and VT enclosures for profile P2 pes (28.5 nm)
+  - name: sdcon
+    path: ../gt2n/decks/sdcon.yml
+    description: Source/drain contact
+  - name: vsd
+    path: ../gt2n/decks/vsd.yml
+    description: Via SDCON to M0
+  - name: m0
+    path: ../gt3/decks/m0.yml
+    description: Metal 0 (EUV LELE physical union)
+  - name: v0
+    path: ../gt3/decks/v0.yml
+    description: Via 0 (EUV LELE physical union)
+  - name: m1
+    path: ../gt3/decks/m1.yml
+    description: Metal 1
+  - name: v1
+    path: ../gt3/decks/v1.yml
+    description: Via 1 (EUV LELE physical union)
+  - name: m2
+    path: ../gt3/decks/m2.yml
+    description: Metal 2 (EUV LELE physical union)
+  - name: v2
+    path: ../gt3/decks/v2.yml
+    description: Via 2 (EUV LELE physical union)
+  - name: m3
+    path: ../gt3/decks/m3.yml
+    description: Metal 3
+  - name: v3
+    path: ../gt3/decks/v3.yml
+    description: Via 3
+  - name: m4
+    path: ../gt3/decks/m4.yml
+    description: Metal 4
+  - name: v4
+    path: ../gt3/decks/v4.yml
+    description: Via 4
+  - name: m5
+    path: ../gt3/decks/m5.yml
+    description: Metal 5
+  - name: v5
+    path: ../gt3/decks/v5.yml
+    description: Via 5
+  - name: m6
+    path: ../gt3/decks/m6.yml
+    description: Metal 6
+  - name: v6
+    path: ../gt3/decks/v6.yml
+    description: Via 6 (tech LEF)
+  - name: m7
+    path: ../gt3/decks/m7.yml
+    description: Metal 7 (tech LEF)
+  - name: v7
+    path: ../gt3/decks/v7.yml
+    description: Via 7 (tech LEF)
+  - name: m8
+    path: ../gt3/decks/m8.yml
+    description: Metal 8 (tech LEF)
+  - name: v8
+    path: ../gt3/decks/v8.yml
+    description: Via 8 (tech LEF)
+  - name: m9
+    path: ../gt3/decks/m9.yml
+    description: Metal 9 (tech LEF)
+  - name: v9
+    path: ../gt3/decks/v9.yml
+    description: Via 9 (tech LEF)
+  - name: m10
+    path: ../gt3/decks/m10.yml
+    description: Metal 10 (tech LEF)
+  - name: v10
+    path: ../gt3/decks/v10.yml
+    description: Via 10 (tech LEF)
+  - name: m11
+    path: ../gt3/decks/m11.yml
+    description: Metal 11 (tech LEF)
+  - name: bv0
+    path: ../gt2n/decks/bv0.yml
+    description: Backside via 0 (DUV ArFi LELE physical union)
+  - name: bm1
+    path: ../gt2n/decks/bm1.yml
+    description: Backside metal 1 (tech LEF)
+  - name: bv1
+    path: ../gt2n/decks/bv1.yml
+    description: Backside via 1 (tech LEF)
+  - name: bm2
+    path: ../gt2n/decks/bm2.yml
+    description: Backside metal 2 (tech LEF)
+  - name: relaxed_beol
+    path: decks/relaxed_beol.yml
+    description: Section B frontside relaxed-pitch layers (V11-RDL, XVTGT-exempt)
+  - name: relaxed_backside
+    path: decks/relaxed_backside.yml
+    description: Section B backside relaxed-pitch layers (BV2-BRDL, XVTGT-exempt)
+  - name: xv_vias_p0
+    path: decks/xv_vias_p0.yml
+    description: Section C via enclosure/shift/inside rules for P0 (all ASML)
+  - name: xv_vias_p1_opt
+    path: decks/xv_vias_p1_opt.yml
+    description: Section C via enclosure/shift/inside rules for P1/P2 opt
+  - name: xv_vias_p1_nom
+    path: decks/xv_vias_p1_nom.yml
+    description: Section C via enclosure/shift/inside rules for P1/P2 nom
+  - name: xv_vias_p1_pes
+    path: decks/xv_vias_p1_pes.yml
+    description: Section C via enclosure/shift/inside rules for P1/P2 pes
+  - name: xv_targets
+    path: decks/xv_targets.yml
+    description: Section D chip-level cross-vendor overlay target coverage (XV.TGT.1)
+  - name: mpt
+    path: decks/mpt.yml
+    description: Section E DUV/EUV multi-patterning colouring and odd-cycle rules
+  - name: mpt_colored
+    path: decks/mpt_colored.yml
+    description: Section E strict pre-colouring signoff (forbids uncoloured dt 0)
+  - name: memory_common
+    path: decks/memory_common.yml
+    description: Section F structural memory redundancy, MBIST wrapper, and eFuse rules
+  - name: memory_base
+    path: decks/memory_base.yml
+    description: Section F 2-spare memory bands and 500 nm MBIST collar (P0 all, P1 opt/nom)
+  - name: memory_spares3
+    path: decks/memory_spares3.yml
+    description: Section F 3-spare memory bands and 620 nm MBIST collar (P1 pes, P2 opt)
+  - name: memory_spares4
+    path: decks/memory_spares4.yml
+    description: Section F 4-spare memory bands and 740 nm MBIST collar (P2 nom)
+  - name: memory_spares5
+    path: decks/memory_spares5.yml
+    description: Section F 5-spare memory bands and 860 nm MBIST collar (P2 pes)
+  - name: memory_chip
+    path: decks/memory_chip.yml
+    description: Section F chip-level eFuse requirement when redundant arrays exist
+
+connectivity:
+  - connector: BV4
+    layers: [BRDL]
+  - connector: BV4
+    layers: [BM4]
+  - connector: BV3
+    layers: [BM4]
+  - connector: BV3
+    layers: [BM3]
+  - connector: BV2
+    layers: [BM3]
+  - connector: BV2
+    layers: [BM2]
+  - connector: BV1
+    layers: [BM2]
+  - connector: BV1
+    layers: [BM1]
+  - connector: BV0
+    layers: [BM1]
+  - connector: BV0
+    layers: [BPR]
+  - connector: VBPR
+    layers: [BPR]
+  - connector: VBPR
+    layers: [SDCON]
+  - connector: VSD
+    layers: [SDCON]
+  - connector: VSD
+    layers: [M0]
+  - connector: VG
+    layers: [GatePoly]
+  - connector: VG
+    layers: [M0]
+  - connector: V0
+    layers: [M0]
+  - connector: V0
+    layers: [M1]
+  - connector: V1
+    layers: [M1]
+  - connector: V1
+    layers: [M2]
+  - connector: V2
+    layers: [M2]
+  - connector: V2
+    layers: [M3]
+  - connector: V3
+    layers: [M3]
+  - connector: V3
+    layers: [M4]
+  - connector: V4
+    layers: [M4]
+  - connector: V4
+    layers: [M5]
+  - connector: V5
+    layers: [M5]
+  - connector: V5
+    layers: [M6]
+  - connector: V6
+    layers: [M6]
+  - connector: V6
+    layers: [M7]
+  - connector: V7
+    layers: [M7]
+  - connector: V7
+    layers: [M8]
+  - connector: V8
+    layers: [M8]
+  - connector: V8
+    layers: [M9]
+  - connector: V9
+    layers: [M9]
+  - connector: V9
+    layers: [M10]
+  - connector: V10
+    layers: [M10]
+  - connector: V10
+    layers: [M11]
+  - connector: V11
+    layers: [M11]
+  - connector: V11
+    layers: [M12]
+  - connector: V12
+    layers: [M12]
+  - connector: V12
+    layers: [M13]
+  - connector: V13
+    layers: [M13]
+  - connector: V13
+    layers: [RDL]
+
+virtual_layers:
+  # Multi-patterned layers: physical wafer geometry is the union of uncoloured (dt 0)
+  # and explicit mask colours (dt 1..2), so all baseline rules and connectivity see both.
+  M0: M0.raw or M0.c1 or M0.c2
+  V0: V0.raw or V0.c1 or V0.c2
+  V1: V1.raw or V1.c1 or V1.c2
+  M2: M2.raw or M2.c1 or M2.c2
+  V2: V2.raw or V2.c1 or V2.c2
+  BV0: BV0.raw or BV0.c1 or BV0.c2
+
+  # Baseline GT2N derived layers
+  GateRun: GATE grow_x 0.5 shrink_x 0.5
+  GateMissing: GateRun not (GATE grow_x 0.014)
+  GatePoly: GATE not GCUT
+  GateNoDummy: GATE not DUMMY
+  BPRBent: BPR not_rectangle
+  GATEBent: GATE not_rectangle
+  DUMMYBent: DUMMY not_rectangle
+  GCUTBent: GCUT not_rectangle
+  VGBent: VG not_rectangle
+  SDCONBent: SDCON not_rectangle
+  VSDBent: VSD not_rectangle
+  M0Bent: M0 not_rectangle
+  V0Bent: V0 not_rectangle
+  M1Bent: M1 not_rectangle
+  M2Bent: M2 not_rectangle
+  M3Bent: M3 not_rectangle
+  M4Bent: M4 not_rectangle
+  M5Bent: M5 not_rectangle
+  M6Bent: M6 not_rectangle
+  M7Bent: M7 not_rectangle
+  M8Bent: M8 not_rectangle
+  M9Bent: M9 not_rectangle
+  M10Bent: M10 not_rectangle
+  M11Bent: M11 not_rectangle
+  BM1Bent: BM1 not_rectangle
+  BM2Bent: BM2 not_rectangle
+
+  VbprOnGcut: VBPR overlapping GCUT
+  VbprOutsideSdcon: VBPR not_inside SDCON
+  DummyOffGate: DUMMY not_overlapping GATE
+  DummyOutsideGate: DUMMY not_inside GATE
+  GcutOffGate: GCUT not_overlapping GATE
+  GcutOnAct: GCUT interacting ACT
+  GcutOrDummy: GCUT or DUMMY
+  VgOnGcutDummy: VG interacting GcutOrDummy
+  VgOffGate: VG not_overlapping GATE
+  VgOutsideGate: VG not_inside GATE
+  VgOutsideM0: VG not_inside M0
+  VsdOutsideSdcon: VSD not_inside SDCON
+  VsdOutsideM0: VSD not_inside M0
+  V0OutsideM0: V0 not_inside M0
+  V0OutsideM1: V0 not_inside M1
+  # XV2N fixes GT2N's V1-V5 .7/.8 to require the cut wholly inside both metals.
+  V1OffM1: V1 not_inside M1
+  V1OffM2: V1 not_inside M2
+  V2OffM2: V2 not_inside M2
+  V2OffM3: V2 not_inside M3
+  V3OffM3: V3 not_inside M3
+  V3OffM4: V3 not_inside M4
+  V4OffM4: V4 not_inside M4
+  V4OffM5: V4 not_inside M5
+  V5OffM5: V5 not_inside M5
+  V5OffM6: V5 not_inside M6
+  V6OutsideM6: V6 not_inside M6
+  V6OutsideM7: V6 not_inside M7
+  V7OutsideM7: V7 not_inside M7
+  V7OutsideM8: V7 not_inside M8
+  V8OutsideM8: V8 not_inside M8
+  V8OutsideM9: V8 not_inside M9
+  V9OutsideM9: V9 not_inside M9
+  V9OutsideM10: V9 not_inside M10
+  V10OutsideM10: V10 not_inside M10
+  V10OutsideM11: V10 not_inside M11
+  BV0OutsideBPR: BV0 not_inside BPR
+  BV0OutsideBM1: BV0 not_inside BM1
+  BV1OutsideBM1: BV1 not_inside BM1
+  BV1OutsideBM2: BV1 not_inside BM2
+
+  # Edge layers for baseline rules
+  GCUT.edges: GCUT edges
+  GcutVEdges: GCUT.edges with_angle min 90.0 max 90.0
+  GcutVEdgesInGate: GcutVEdges inside_part GateNoDummy
+  ACT.edges: ACT edges
+  ActVEdges: ACT.edges with_angle min 90.0 max 90.0
+  ActVEdgesOffDummy: ActVEdges outside_part DUMMY
+  M0.edges: M0 edges
+  M1.edges: M1 edges
+  M2.edges: M2 edges
+  M3.edges: M3 edges
+  M4.edges: M4 edges
+  M5.edges: M5 edges
+  M6.edges: M6 edges
+  V0.edges: V0 edges
+  V0VEdges: V0.edges with_angle min 90.0 max 90.0
+  V0HEdges: V0.edges with_angle min 0.0 max 0.0
+  V0VEdgesOffM1: V0VEdges not M1.edges
+  V0HEdgesOffM0: V0HEdges not M0.edges
+  V1.edges: V1 edges
+  V1VEdges: V1.edges with_angle min 90.0 max 90.0
+  V1HEdges: V1.edges with_angle min 0.0 max 0.0
+  V1VEdgesOffM1: V1VEdges not M1.edges
+  V1HEdgesOffM2: V1HEdges not M2.edges
+  V2.edges: V2 edges
+  V2VEdges: V2.edges with_angle min 90.0 max 90.0
+  V2HEdges: V2.edges with_angle min 0.0 max 0.0
+  V2VEdgesOffM3: V2VEdges not M3.edges
+  V2HEdgesOffM2: V2HEdges not M2.edges
+  V3.edges: V3 edges
+  V3VEdges: V3.edges with_angle min 90.0 max 90.0
+  V3HEdges: V3.edges with_angle min 0.0 max 0.0
+  V3VEdgesOffM3: V3VEdges not M3.edges
+  V3HEdgesOffM4: V3HEdges not M4.edges
+  V4.edges: V4 edges
+  V4VEdges: V4.edges with_angle min 90.0 max 90.0
+  V4HEdges: V4.edges with_angle min 0.0 max 0.0
+  V4VEdgesOffM5: V4VEdges not M5.edges
+  V4HEdgesOffM4: V4HEdges not M4.edges
+  V5.edges: V5 edges
+  V5VEdges: V5.edges with_angle min 90.0 max 90.0
+  V5HEdges: V5.edges with_angle min 0.0 max 0.0
+  V5VEdgesOffM5: V5VEdges not M5.edges
+  V5HEdgesOffM6: V5HEdges not M6.edges
+
+  # Section B/C: relaxed-pitch layers exempting XVTGT metrology markers
+  V11.d: V11 not_inside XVTGT
+  M12.d: M12 not_inside XVTGT
+  V12.d: V12 not_inside XVTGT
+  M13.d: M13 not_inside XVTGT
+  V13.d: V13 not_inside XVTGT
+  RDL.d: RDL not_inside XVTGT
+  BV2.d: BV2 not_inside XVTGT
+  BM3.d: BM3 not_inside XVTGT
+  BV3.d: BV3 not_inside XVTGT
+  BM4.d: BM4 not_inside XVTGT
+  BV4.d: BV4 not_inside XVTGT
+  BRDL.d: BRDL not_inside XVTGT
+
+  V11.dBent: V11.d not_rectangle
+  V12.dBent: V12.d not_rectangle
+  V13.dBent: V13.d not_rectangle
+  BV2.dBent: BV2.d not_rectangle
+  BV3.dBent: BV3.d not_rectangle
+  BV4.dBent: BV4.d not_rectangle
+
+  V11OutsideM11: V11.d not_inside M11
+  V11OutsideM12: V11.d not_inside M12
+  V12OutsideM12: V12.d not_inside M12
+  V12OutsideM13: V12.d not_inside M13
+  V13OutsideM13: V13.d not_inside M13
+  V13OutsideRDL: V13.d not_inside RDL
+  BV2OutsideBM2: BV2.d not_inside BM2
+  BV2OutsideBM3: BV2.d not_inside BM3
+  BV3OutsideBM3: BV3.d not_inside BM3
+  BV3OutsideBM4: BV3.d not_inside BM4
+  BV4OutsideBM4: BV4.d not_inside BM4
+  BV4OutsideBRDL: BV4.d not_inside BRDL
+
+  # Section D: valid cross-vendor overlay targets (XVTGT holding both layers of the edge)
+  TgtM12V11: XVTGT interacting M12 interacting V11
+  TgtBM3BV2: XVTGT interacting BM3 interacting BV2
+
+  # Section E: DUV/EUV multi-patterning helper layers (XVTGT-exempt)
+  M0.raw.d: M0.raw not_inside XVTGT
+  M0.c1.d: M0.c1 not_inside XVTGT
+  M0.c2.d: M0.c2 not_inside XVTGT
+  M0.col.d: M0.c1.d or M0.c2.d
+  M0.cx.d: (M0.c3 or M0.c4) not_inside XVTGT
+  M0.c1_only: M0.c1.d not M0.c2.d
+  M0.c2_only: M0.c2.d not M0.c1.d
+  M0.st: M0.c1.d and M0.c2.d
+  M0.kiss: M0.c1.d interacting M0.c2.d not_interacting M0.st
+
+  V0.raw.d: V0.raw not_inside XVTGT
+  V0.c1.d: V0.c1 not_inside XVTGT
+  V0.c2.d: V0.c2 not_inside XVTGT
+  V0.col.d: V0.c1.d or V0.c2.d
+  V0.cx.d: (V0.c3 or V0.c4) not_inside XVTGT
+
+  V1.raw.d: V1.raw not_inside XVTGT
+  V1.c1.d: V1.c1 not_inside XVTGT
+  V1.c2.d: V1.c2 not_inside XVTGT
+  V1.col.d: V1.c1.d or V1.c2.d
+  V1.cx.d: (V1.c3 or V1.c4) not_inside XVTGT
+
+  M2.raw.d: M2.raw not_inside XVTGT
+  M2.c1.d: M2.c1 not_inside XVTGT
+  M2.c2.d: M2.c2 not_inside XVTGT
+  M2.col.d: M2.c1.d or M2.c2.d
+  M2.cx.d: (M2.c3 or M2.c4) not_inside XVTGT
+  M2.c1_only: M2.c1.d not M2.c2.d
+  M2.c2_only: M2.c2.d not M2.c1.d
+  M2.st: M2.c1.d and M2.c2.d
+  M2.kiss: M2.c1.d interacting M2.c2.d not_interacting M2.st
+
+  V2.raw.d: V2.raw not_inside XVTGT
+  V2.c1.d: V2.c1 not_inside XVTGT
+  V2.c2.d: V2.c2 not_inside XVTGT
+  V2.col.d: V2.c1.d or V2.c2.d
+  V2.cx.d: (V2.c3 or V2.c4) not_inside XVTGT
+
+  BV0.raw.d: BV0.raw not_inside XVTGT
+  BV0.c1.d: BV0.c1 not_inside XVTGT
+  BV0.c2.d: BV0.c2 not_inside XVTGT
+  BV0.col.d: BV0.c1.d or BV0.c2.d
+  BV0.cx.d: (BV0.c3 or BV0.c4) not_inside XVTGT
+
+  # Section F: memory redundant row/column repair, MBIST wrapper, and eFuse helper layers
+  MemBig: MEMARRAY with_area min 25.0
+  MemRepaired: MEMARRAY interacting (REDROW or REDCOL)
+  MemNeedBist: MemBig or MemRepaired
+  MemArray.edges: MEMARRAY edges
+  MemArrayVEdges: MemArray.edges with_angle min 90.0 max 90.0
+  MemArrayHEdges: MemArray.edges with_angle min 0.0 max 0.0
+  RedRow.edges: REDROW edges
+  RedRowVEdges: RedRow.edges with_angle min 90.0 max 90.0
+  RedRowShortEdges: RedRowVEdges not MemArrayVEdges
+  RedCol.edges: REDCOL edges
+  RedColHEdges: RedCol.edges with_angle min 0.0 max 0.0
+  RedColShortEdges: RedColHEdges not MemArrayHEdges
+  MbistOrphan: MBIST not_overlapping MEMARRAY
+  MbistCollar: MBIST not MEMARRAY
+  MbistFlush: MBIST not_interacting MbistCollar
+  EfuseValid: EFUSE with_area min 1.0
+
+layers:
+  - name: NWELL
+    gds_layer: 1
+    gds_datatype: 0
+  - name: ACT
+    gds_layer: 2
+    gds_datatype: 0
+  - name: GATE
+    gds_layer: 3
+    gds_datatype: 0
+  - name: DUMMY
+    gds_layer: 4
+    gds_datatype: 0
+  - name: GCUT
+    gds_layer: 5
+    gds_datatype: 0
+  - name: NSEL
+    gds_layer: 6
+    gds_datatype: 0
+  - name: PSEL
+    gds_layer: 7
+    gds_datatype: 0
+  - name: BPR
+    gds_layer: 8
+    gds_datatype: 0
+  - name: VBPR
+    gds_layer: 9
+    gds_datatype: 0
+  - name: SDCON
+    gds_layer: 10
+    gds_datatype: 0
+  - name: VSD
+    gds_layer: 11
+    gds_datatype: 0
+  - name: VG
+    gds_layer: 12
+    gds_datatype: 0
+  - name: M0.raw
+    gds_layer: 20
+    gds_datatype: 0
+  - name: M0.c1
+    gds_layer: 20
+    gds_datatype: 1
+  - name: M0.c2
+    gds_layer: 20
+    gds_datatype: 2
+  - name: M0.c3
+    gds_layer: 20
+    gds_datatype: 3
+  - name: M0.c4
+    gds_layer: 20
+    gds_datatype: 4
+  - name: V0.raw
+    gds_layer: 22
+    gds_datatype: 0
+  - name: V0.c1
+    gds_layer: 22
+    gds_datatype: 1
+  - name: V0.c2
+    gds_layer: 22
+    gds_datatype: 2
+  - name: V0.c3
+    gds_layer: 22
+    gds_datatype: 3
+  - name: V0.c4
+    gds_layer: 22
+    gds_datatype: 4
+  - name: M1
+    gds_layer: 25
+    gds_datatype: 0
+  - name: V1.raw
+    gds_layer: 27
+    gds_datatype: 0
+  - name: V1.c1
+    gds_layer: 27
+    gds_datatype: 1
+  - name: V1.c2
+    gds_layer: 27
+    gds_datatype: 2
+  - name: V1.c3
+    gds_layer: 27
+    gds_datatype: 3
+  - name: V1.c4
+    gds_layer: 27
+    gds_datatype: 4
+  - name: M2.raw
+    gds_layer: 30
+    gds_datatype: 0
+  - name: M2.c1
+    gds_layer: 30
+    gds_datatype: 1
+  - name: M2.c2
+    gds_layer: 30
+    gds_datatype: 2
+  - name: M2.c3
+    gds_layer: 30
+    gds_datatype: 3
+  - name: M2.c4
+    gds_layer: 30
+    gds_datatype: 4
+  - name: V2.raw
+    gds_layer: 32
+    gds_datatype: 0
+  - name: V2.c1
+    gds_layer: 32
+    gds_datatype: 1
+  - name: V2.c2
+    gds_layer: 32
+    gds_datatype: 2
+  - name: V2.c3
+    gds_layer: 32
+    gds_datatype: 3
+  - name: V2.c4
+    gds_layer: 32
+    gds_datatype: 4
+  - name: M3
+    gds_layer: 35
+    gds_datatype: 0
+  - name: V3
+    gds_layer: 37
+    gds_datatype: 0
+  - name: M4
+    gds_layer: 40
+    gds_datatype: 0
+  - name: V4
+    gds_layer: 42
+    gds_datatype: 0
+  - name: M5
+    gds_layer: 45
+    gds_datatype: 0
+  - name: V5
+    gds_layer: 47
+    gds_datatype: 0
+  - name: M6
+    gds_layer: 50
+    gds_datatype: 0
+  - name: V6
+    gds_layer: 52
+    gds_datatype: 0
+  - name: M7
+    gds_layer: 55
+    gds_datatype: 0
+  - name: V7
+    gds_layer: 57
+    gds_datatype: 0
+  - name: M8
+    gds_layer: 60
+    gds_datatype: 0
+  - name: V8
+    gds_layer: 62
+    gds_datatype: 0
+  - name: M9
+    gds_layer: 65
+    gds_datatype: 0
+  - name: V9
+    gds_layer: 67
+    gds_datatype: 0
+  - name: M10
+    gds_layer: 70
+    gds_datatype: 0
+  - name: V10
+    gds_layer: 72
+    gds_datatype: 0
+  - name: M11
+    gds_layer: 75
+    gds_datatype: 0
+  - name: V11
+    gds_layer: 77
+    gds_datatype: 0
+  - name: M12
+    gds_layer: 80
+    gds_datatype: 0
+  - name: V12
+    gds_layer: 82
+    gds_datatype: 0
+  - name: M13
+    gds_layer: 85
+    gds_datatype: 0
+  - name: V13
+    gds_layer: 87
+    gds_datatype: 0
+  - name: RDL
+    gds_layer: 90
+    gds_datatype: 0
+  - name: ELVT
+    gds_layer: 94
+    gds_datatype: 0
+  - name: ULVT
+    gds_layer: 95
+    gds_datatype: 0
+  - name: SVT
+    gds_layer: 96
+    gds_datatype: 0
+  - name: HVT
+    gds_layer: 97
+    gds_datatype: 0
+  - name: SRAMVT
+    gds_layer: 98
+    gds_datatype: 0
+  - name: XVTGT
+    gds_layer: 300
+    gds_datatype: 0
+  - name: MEMARRAY
+    gds_layer: 310
+    gds_datatype: 0
+  - name: REDROW
+    gds_layer: 311
+    gds_datatype: 0
+  - name: REDCOL
+    gds_layer: 312
+    gds_datatype: 0
+  - name: MBIST
+    gds_layer: 313
+    gds_datatype: 0
+  - name: EFUSE
+    gds_layer: 314
+    gds_datatype: 0
+  - name: BV0.raw
+    gds_layer: 910
+    gds_datatype: 0
+  - name: BV0.c1
+    gds_layer: 910
+    gds_datatype: 1
+  - name: BV0.c2
+    gds_layer: 910
+    gds_datatype: 2
+  - name: BV0.c3
+    gds_layer: 910
+    gds_datatype: 3
+  - name: BV0.c4
+    gds_layer: 910
+    gds_datatype: 4
+  - name: BM1
+    gds_layer: 920
+    gds_datatype: 0
+  - name: BV1
+    gds_layer: 930
+    gds_datatype: 0
+  - name: BM2
+    gds_layer: 940
+    gds_datatype: 0
+  - name: BV2
+    gds_layer: 950
+    gds_datatype: 0
+  - name: BM3
+    gds_layer: 960
+    gds_datatype: 0
+  - name: BV3
+    gds_layer: 970
+    gds_datatype: 0
+  - name: BM4
+    gds_layer: 980
+    gds_datatype: 0
+  - name: BV4
+    gds_layer: 990
+    gds_datatype: 0
+  - name: BRDL
+    gds_layer: 1000
+    gds_datatype: 0
+  - name: BOUNDARY
+    gds_layer: 235
+    gds_datatype: 250

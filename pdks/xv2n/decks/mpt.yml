@@ -1,0 +1,284 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Section E: DUV/EUV multi-patterning colouring rules.
+#   EUV LELE (2 masks, dt 1..2): M0, V0, V1, M2, V2 (s_same = 14 nm, s_diff = 12 nm)
+#   DUV ArFi LELE (2 masks, dt 1..2): BV0 (s_same = 44 nm, s_diff = 32 nm)
+# Geometry inside XVTGT is metrology and exempt (via *.d virtual layers).
+rules:
+  # ---- M0 (ASML EUV, LELE, 2 masks) ----
+  - id: M0.MP.SC.1
+    check: min_space
+    layers: [M0.c1.d]
+    value: 0.014
+  - id: M0.MP.SC.1
+    check: min_notch
+    layers: [M0.c1.d]
+    value: 0.014
+  - id: M0.MP.SC.1
+    check: min_space
+    layers: [M0.c2.d]
+    value: 0.014
+  - id: M0.MP.SC.1
+    check: min_notch
+    layers: [M0.c2.d]
+    value: 0.014
+  - id: M0.MP.DC.1
+    check: min_space
+    layers: [M0.c1_only, M0.c2_only]
+    value: 0.012
+  - id: M0.MP.ST.1
+    check: min_width
+    layers: [M0.st]
+    value: 0.016
+    params:
+      facing: x
+  - id: M0.MP.ST.1
+    check: min_width
+    layers: [M0.st]
+    value: 0.012
+    params:
+      facing: y
+  - id: M0.MP.ST.1
+    check: forbidden
+    layers: [M0.kiss]
+    value: 0.0
+  - id: M0.MP.MIX.1
+    check: forbidden
+    layers: [M0.raw.d, M0.col.d]
+    value: 0.0
+    params:
+      op: touching
+  - id: M0.MP.MIX.1
+    check: min_space
+    layers: [M0.raw.d, M0.col.d]
+    value: 0.014
+  - id: M0.MP.COL.2
+    check: forbidden
+    layers: [M0.cx.d]
+    value: 0.0
+  - id: M0.MP.ODD.1
+    check: colorable
+    layers: [M0.raw.d]
+    value: 0.014
+    params:
+      colors: 2
+
+  # ---- V0 (ASML EUV, LELE, 2 masks) ----
+  - id: V0.MP.SC.1
+    check: min_space
+    layers: [V0.c1.d]
+    value: 0.014
+  - id: V0.MP.SC.1
+    check: min_space
+    layers: [V0.c2.d]
+    value: 0.014
+  - id: V0.MP.DC.1
+    check: min_space
+    layers: [V0.c1.d, V0.c2.d]
+    value: 0.012
+  - id: V0.MP.OV.1
+    check: forbidden
+    layers: [V0.c1.d, V0.c2.d]
+    value: 0.0
+    params:
+      op: touching
+  - id: V0.MP.MIX.1
+    check: forbidden
+    layers: [V0.raw.d, V0.col.d]
+    value: 0.0
+    params:
+      op: touching
+  - id: V0.MP.MIX.1
+    check: min_space
+    layers: [V0.raw.d, V0.col.d]
+    value: 0.014
+  - id: V0.MP.COL.2
+    check: forbidden
+    layers: [V0.cx.d]
+    value: 0.0
+  - id: V0.MP.ODD.1
+    check: colorable
+    layers: [V0.raw.d]
+    value: 0.014
+    params:
+      colors: 2
+
+  # ---- V1 (ASML EUV, LELE, 2 masks) ----
+  - id: V1.MP.SC.1
+    check: min_space
+    layers: [V1.c1.d]
+    value: 0.014
+  - id: V1.MP.SC.1
+    check: min_space
+    layers: [V1.c2.d]
+    value: 0.014
+  - id: V1.MP.DC.1
+    check: min_space
+    layers: [V1.c1.d, V1.c2.d]
+    value: 0.012
+  - id: V1.MP.OV.1
+    check: forbidden
+    layers: [V1.c1.d, V1.c2.d]
+    value: 0.0
+    params:
+      op: touching
+  - id: V1.MP.MIX.1
+    check: forbidden
+    layers: [V1.raw.d, V1.col.d]
+    value: 0.0
+    params:
+      op: touching
+  - id: V1.MP.MIX.1
+    check: min_space
+    layers: [V1.raw.d, V1.col.d]
+    value: 0.014
+  - id: V1.MP.COL.2
+    check: forbidden
+    layers: [V1.cx.d]
+    value: 0.0
+  - id: V1.MP.ODD.1
+    check: colorable
+    layers: [V1.raw.d]
+    value: 0.014
+    params:
+      colors: 2
+
+  # ---- M2 (ASML EUV, LELE, 2 masks) ----
+  - id: M2.MP.SC.1
+    check: min_space
+    layers: [M2.c1.d]
+    value: 0.014
+  - id: M2.MP.SC.1
+    check: min_notch
+    layers: [M2.c1.d]
+    value: 0.014
+  - id: M2.MP.SC.1
+    check: min_space
+    layers: [M2.c2.d]
+    value: 0.014
+  - id: M2.MP.SC.1
+    check: min_notch
+    layers: [M2.c2.d]
+    value: 0.014
+  - id: M2.MP.DC.1
+    check: min_space
+    layers: [M2.c1_only, M2.c2_only]
+    value: 0.012
+  - id: M2.MP.ST.1
+    check: min_width
+    layers: [M2.st]
+    value: 0.016
+    params:
+      facing: x
+  - id: M2.MP.ST.1
+    check: min_width
+    layers: [M2.st]
+    value: 0.012
+    params:
+      facing: y
+  - id: M2.MP.ST.1
+    check: forbidden
+    layers: [M2.kiss]
+    value: 0.0
+  - id: M2.MP.MIX.1
+    check: forbidden
+    layers: [M2.raw.d, M2.col.d]
+    value: 0.0
+    params:
+      op: touching
+  - id: M2.MP.MIX.1
+    check: min_space
+    layers: [M2.raw.d, M2.col.d]
+    value: 0.014
+  - id: M2.MP.COL.2
+    check: forbidden
+    layers: [M2.cx.d]
+    value: 0.0
+  - id: M2.MP.ODD.1
+    check: colorable
+    layers: [M2.raw.d]
+    value: 0.014
+    params:
+      colors: 2
+
+  # ---- V2 (ASML EUV, LELE, 2 masks) ----
+  - id: V2.MP.SC.1
+    check: min_space
+    layers: [V2.c1.d]
+    value: 0.014
+  - id: V2.MP.SC.1
+    check: min_space
+    layers: [V2.c2.d]
+    value: 0.014
+  - id: V2.MP.DC.1
+    check: min_space
+    layers: [V2.c1.d, V2.c2.d]
+    value: 0.012
+  - id: V2.MP.OV.1
+    check: forbidden
+    layers: [V2.c1.d, V2.c2.d]
+    value: 0.0
+    params:
+      op: touching
+  - id: V2.MP.MIX.1
+    check: forbidden
+    layers: [V2.raw.d, V2.col.d]
+    value: 0.0
+    params:
+      op: touching
+  - id: V2.MP.MIX.1
+    check: min_space
+    layers: [V2.raw.d, V2.col.d]
+    value: 0.014
+  - id: V2.MP.COL.2
+    check: forbidden
+    layers: [V2.cx.d]
+    value: 0.0
+  - id: V2.MP.ODD.1
+    check: colorable
+    layers: [V2.raw.d]
+    value: 0.014
+    params:
+      colors: 2
+
+  # ---- BV0 (ASML ArFi, LELE, 2 masks) ----
+  - id: BV0.MP.SC.1
+    check: min_space
+    layers: [BV0.c1.d]
+    value: 0.044
+  - id: BV0.MP.SC.1
+    check: min_space
+    layers: [BV0.c2.d]
+    value: 0.044
+  - id: BV0.MP.DC.1
+    check: min_space
+    layers: [BV0.c1.d, BV0.c2.d]
+    value: 0.032
+  - id: BV0.MP.OV.1
+    check: forbidden
+    layers: [BV0.c1.d, BV0.c2.d]
+    value: 0.0
+    params:
+      op: touching
+  - id: BV0.MP.MIX.1
+    check: forbidden
+    layers: [BV0.raw.d, BV0.col.d]
+    value: 0.0
+    params:
+      op: touching
+  - id: BV0.MP.MIX.1
+    check: min_space
+    layers: [BV0.raw.d, BV0.col.d]
+    value: 0.044
+  - id: BV0.MP.COL.2
+    check: forbidden
+    layers: [BV0.cx.d]
+    value: 0.0
+  - id: BV0.MP.ODD.1
+    check: colorable
+    layers: [BV0.raw.d]
+    value: 0.044
+    params:
+      colors: 2

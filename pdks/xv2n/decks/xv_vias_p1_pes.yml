@@ -1,0 +1,246 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Section C: via enclosure (EN), shifted borderless landed overlap (OV), and
+# inside-metal (IN) rules for profiles P1 and P2, pessimistic overlay corner.
+rules:
+  # V11 on M11 (ASML ArFi -> ASML ArFi)
+  - id: V11.M11.EN.1
+    check: min_enclosure
+    layers: [M11, V11.d]
+    value: 0.012
+    params:
+      facing: y
+      interacting_only: 1
+  - id: V11.M11.OV.1
+    check: min_overlap
+    layers: [M11, V11.d]
+    value: 0.045
+    params:
+      facing: x
+      shift: 0.003
+  - id: V11.M11.IN.1
+    check: forbidden
+    layers: [V11OutsideM11]
+    value: 0.0
+
+  # V11 on M12 (CROSS-VENDOR: ASML ArFi -> Canon KrF)
+  - id: V11.M12.EN.1
+    check: min_enclosure
+    layers: [M12, V11.d]
+    value: 0.019
+    params:
+      facing: x
+      interacting_only: 1
+  - id: V11.M12.OV.1
+    check: min_overlap
+    layers: [M12, V11.d]
+    value: 0.3
+    params:
+      facing: y
+      shift: 0.016
+  - id: V11.M12.IN.1
+    check: forbidden
+    layers: [V11OutsideM12]
+    value: 0.0
+
+  # V12 on M12 (Canon KrF -> Canon KrF)
+  - id: V12.M12.EN.1
+    check: min_enclosure
+    layers: [M12, V12.d]
+    value: 0.0205
+    params:
+      facing: x
+      interacting_only: 1
+  - id: V12.M12.OV.1
+    check: min_overlap
+    layers: [M12, V12.d]
+    value: 0.3
+    params:
+      facing: y
+      shift: 0.0105
+  - id: V12.M12.IN.1
+    check: forbidden
+    layers: [V12OutsideM12]
+    value: 0.0
+
+  # V12 on M13 (Canon KrF -> Canon KrF)
+  - id: V12.M13.EN.1
+    check: min_enclosure
+    layers: [M13, V12.d]
+    value: 0.0205
+    params:
+      facing: y
+      interacting_only: 1
+  - id: V12.M13.OV.1
+    check: min_overlap
+    layers: [M13, V12.d]
+    value: 0.3
+    params:
+      facing: x
+      shift: 0.0105
+  - id: V12.M13.IN.1
+    check: forbidden
+    layers: [V12OutsideM13]
+    value: 0.0
+
+  # V13 on M13 (Canon KrF -> Canon KrF)
+  - id: V13.M13.EN.1
+    check: min_enclosure
+    layers: [M13, V13.d]
+    value: 0.0405
+    params:
+      facing: y
+      interacting_only: 1
+  - id: V13.M13.OV.1
+    check: min_overlap
+    layers: [M13, V13.d]
+    value: 0.3
+    params:
+      facing: x
+      shift: 0.0105
+  - id: V13.M13.IN.1
+    check: forbidden
+    layers: [V13OutsideM13]
+    value: 0.0
+
+  # V13 on RDL (Canon KrF -> Canon KrF)
+  - id: V13.RDL.EN.1
+    check: min_enclosure
+    layers: [RDL, V13.d]
+    value: 0.2005
+    params:
+      facing: x
+      interacting_only: 1
+  - id: V13.RDL.OV.1
+    check: min_overlap
+    layers: [RDL, V13.d]
+    value: 1.4
+    params:
+      facing: y
+      shift: 0.0105
+  - id: V13.RDL.IN.1
+    check: forbidden
+    layers: [V13OutsideRDL]
+    value: 0.0
+
+  # BV2 on BM2 (ASML ArFi -> ASML ArFi)
+  - id: BV2.BM2.EN.1
+    check: min_enclosure
+    layers: [BM2, BV2.d]
+    value: 0.012
+    params:
+      facing: x
+      interacting_only: 1
+  - id: BV2.BM2.OV.1
+    check: min_overlap
+    layers: [BM2, BV2.d]
+    value: 0.045
+    params:
+      facing: y
+      shift: 0.004
+  - id: BV2.BM2.IN.1
+    check: forbidden
+    layers: [BV2OutsideBM2]
+    value: 0.0
+
+  # BV2 on BM3 (CROSS-VENDOR: ASML ArFi -> Canon KrF)
+  - id: BV2.BM3.EN.1
+    check: min_enclosure
+    layers: [BM3, BV2.d]
+    value: 0.019
+    params:
+      facing: y
+      interacting_only: 1
+  - id: BV2.BM3.OV.1
+    check: min_overlap
+    layers: [BM3, BV2.d]
+    value: 0.3
+    params:
+      facing: x
+      shift: 0.0165
+  - id: BV2.BM3.IN.1
+    check: forbidden
+    layers: [BV2OutsideBM3]
+    value: 0.0
+
+  # BV3 on BM3 (Canon KrF -> Canon KrF)
+  - id: BV3.BM3.EN.1
+    check: min_enclosure
+    layers: [BM3, BV3.d]
+    value: 0.0205
+    params:
+      facing: y
+      interacting_only: 1
+  - id: BV3.BM3.OV.1
+    check: min_overlap
+    layers: [BM3, BV3.d]
+    value: 0.3
+    params:
+      facing: x
+      shift: 0.011
+  - id: BV3.BM3.IN.1
+    check: forbidden
+    layers: [BV3OutsideBM3]
+    value: 0.0
+
+  # BV3 on BM4 (Canon KrF -> Canon KrF)
+  - id: BV3.BM4.EN.1
+    check: min_enclosure
+    layers: [BM4, BV3.d]
+    value: 0.0205
+    params:
+      facing: x
+      interacting_only: 1
+  - id: BV3.BM4.OV.1
+    check: min_overlap
+    layers: [BM4, BV3.d]
+    value: 0.3
+    params:
+      facing: y
+      shift: 0.011
+  - id: BV3.BM4.IN.1
+    check: forbidden
+    layers: [BV3OutsideBM4]
+    value: 0.0
+
+  # BV4 on BM4 (Canon KrF -> Canon KrF)
+  - id: BV4.BM4.EN.1
+    check: min_enclosure
+    layers: [BM4, BV4.d]
+    value: 0.0405
+    params:
+      facing: x
+      interacting_only: 1
+  - id: BV4.BM4.OV.1
+    check: min_overlap
+    layers: [BM4, BV4.d]
+    value: 0.3
+    params:
+      facing: y
+      shift: 0.011
+  - id: BV4.BM4.IN.1
+    check: forbidden
+    layers: [BV4OutsideBM4]
+    value: 0.0
+
+  # BV4 on BRDL (Canon KrF -> Canon KrF)
+  - id: BV4.BRDL.EN.1
+    check: min_enclosure
+    layers: [BRDL, BV4.d]
+    value: 0.2005
+    params:
+      facing: y
+      interacting_only: 1
+  - id: BV4.BRDL.OV.1
+    check: min_overlap
+    layers: [BRDL, BV4.d]
+    value: 1.4
+    params:
+      facing: x
+      shift: 0.011
+  - id: BV4.BRDL.IN.1
+    check: forbidden
+    layers: [BV4OutsideBRDL]
+    value: 0.0

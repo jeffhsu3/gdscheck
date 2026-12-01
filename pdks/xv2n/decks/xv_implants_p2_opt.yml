@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Profile P2 (implants on Canon KrF) optimistic overlay corner: NSEL, PSEL, and VT
+# enclosures of ACT increase from 15 nm to 20 nm.
+rules:
+  - id: NSEL.3
+    check: min_enclosure
+    layers: [NSEL, ACT]
+    value: 0.02
+    params:
+      facing: y
+      interacting_only: 1
+  - id: PSEL.3
+    check: min_enclosure
+    layers: [PSEL, ACT]
+    value: 0.02
+    params:
+      facing: y
+      interacting_only: 1
+  - id: ELVT.3
+    check: min_enclosure
+    layers: [ELVT, ACT]
+    value: 0.02
+    params:
+      facing: y
+      interacting_only: 1
+  - id: ULVT.3
+    check: min_enclosure
+    layers: [ULVT, ACT]
+    value: 0.02
+    params:
+      facing: y
+      interacting_only: 1
+  - id: SVT.3
+    check: min_enclosure
+    layers: [SVT, ACT]
+    value: 0.02
+    params:
+      facing: y
+      interacting_only: 1
+  - id: HVT.3
+    check: min_enclosure
+    layers: [HVT, ACT]
+    value: 0.02
+    params:
+      facing: y
+      interacting_only: 1
+  - id: SRAMVT.3
+    check: min_enclosure
+    layers: [SRAMVT, ACT]
+    value: 0.02
+    params:
+      facing: y
+      interacting_only: 1

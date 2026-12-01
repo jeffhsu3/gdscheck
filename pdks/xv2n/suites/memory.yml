@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Section F memory redundancy, MBIST/BISR wrapper, and eFuse checks (P1 nominal, block level).
+include:
+  - deck: memory_common
+  - deck: memory_base

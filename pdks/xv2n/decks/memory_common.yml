@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Section F (structural): memory redundant row/column repair, MBIST/BISR wrapper,
+# and eFuse rules shared across all profiles and overlay corners (block and chip levels).
+rules:
+  # Redundant row repair (REDROW)
+  - id: MEM.RED.ROW.1
+    check: forbidden
+    layers: [MemBig, REDROW]
+    value: 0.0
+    params:
+      op: apart
+  - id: MEM.RED.ROW.2
+    check: forbidden
+    layers: [REDROW, MEMARRAY]
+    value: 0.0
+    params:
+      op: uncovered
+      scope: polygon
+  - id: MEM.RED.ROW.4
+    check: forbidden
+    layers: [RedRowShortEdges]
+    value: 0.0
+
+  # Redundant column repair (REDCOL)
+  - id: MEM.RED.COL.1
+    check: forbidden
+    layers: [MemBig, REDCOL]
+    value: 0.0
+    params:
+      op: apart
+  - id: MEM.RED.COL.2
+    check: forbidden
+    layers: [REDCOL, MEMARRAY]
+    value: 0.0
+    params:
+      op: uncovered
+      scope: polygon
+  - id: MEM.RED.COL.4
+    check: forbidden
+    layers: [RedColShortEdges]
+    value: 0.0
+
+  # Array sub-banking and cross-vendor overlay target keepout
+  - id: MEM.ARR.1
+    check: max_area
+    layers: [MEMARRAY]
+    value: 160000.0
+  - id: MEM.TGT.1
+    check: forbidden
+    layers: [XVTGT, MEMARRAY]
+    value: 0.0
+    params:
+      op: overlap
+
+  # MBIST / BISR wrapper
+  - id: MEM.BIST.1
+    check: forbidden
+    layers: [MemNeedBist, MBIST]
+    value: 0.0
+    params:
+      op: uncovered
+      scope: polygon
+  - id: MEM.BIST.3
+    check: forbidden
+    layers: [MbistOrphan]
+    value: 0.0
+  - id: MEM.BIST.4
+    check: min_area
+    layers: [MbistCollar]
+    value: 4.0
+  - id: MEM.BIST.4
+    check: forbidden
+    layers: [MbistFlush]
+    value: 0.0
+
+  # Non-volatile repair fusebank (EFUSE)
+  - id: MEM.FUSE.2
+    check: min_area
+    layers: [EFUSE]
+    value: 1.0
+  - id: MEM.FUSE.3
+    check: forbidden
+    layers: [EFUSE, MEMARRAY]
+    value: 0.0
+    params:
+      op: touching
+  - id: MEM.FUSE.3
+    check: min_space
+    layers: [EFUSE, MEMARRAY]
+    value: 1.0
+  - id: MEM.FUSE.4
+    check: forbidden
+    layers: [EFUSE, M12, BM3]
+    value: 0.0
+    params:
+      op: apart

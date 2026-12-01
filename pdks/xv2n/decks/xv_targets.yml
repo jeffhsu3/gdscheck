@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Section D: chip-level in-die overlay target coverage for cross-vendor alignment edges.
+# Every point of the chip must lie within 3250 um (across the 26 mm slit) by 5500 um
+# (along the 33 mm scan) of an XVTGT marker containing both layers of the edge.
+rules:
+  - id: XV.TGT.1.M12_V11
+    check: max_space
+    layers: [TgtM12V11]
+    value: 3250.0
+    params:
+      scope: chip
+      dx: 3250.0
+      dy: 5500.0
+  - id: XV.TGT.1.BM3_BV2
+    check: max_space
+    layers: [TgtBM3BV2]
+    value: 3250.0
+    params:
+      scope: chip
+      dx: 3250.0
+      dy: 5500.0

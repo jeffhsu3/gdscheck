@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Section F (scaled): 4 spare rows (672 nm), 4 spare columns (504 nm), and
+# 740 nm MBIST collar (applies to P2 nom).
+rules:
+  - id: MEM.RED.ROW.3
+    check: min_width
+    layers: [REDROW]
+    value: 0.672
+    params:
+      facing: y
+  - id: MEM.RED.COL.3
+    check: min_width
+    layers: [REDCOL]
+    value: 0.504
+    params:
+      facing: x
+  - id: MEM.BIST.2
+    check: min_enclosure
+    layers: [MBIST, MEMARRAY]
+    value: 0.74
+    params:
+      interacting_only: 1

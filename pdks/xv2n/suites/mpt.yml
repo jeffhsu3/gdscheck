@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Section E DUV/EUV multi-patterning colouring and odd-cycle checks alone.
+include:
+  - deck: mpt

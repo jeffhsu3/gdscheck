@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Section E strict pre-colouring signoff (adds COL.1 forbidding uncoloured dt 0 shapes).
+include:
+  - deck: mpt
+  - deck: mpt_colored

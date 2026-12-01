@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Manufacturing grid: 0.5 nm (from GT2N tech LEF, MANUFACTURINGGRID 0.0005).
+# Checks every drawing layer, explicit MPT mask datatypes (1..2), and marker layers.
+rules:
+  - id: FEOL.offgrid.LEF
+    check: offgrid
+    value: 0.0005
+    layers: [NWELL, ACT, GATE, DUMMY, GCUT, NSEL, PSEL, BPR, VBPR, SDCON, VSD, VG,
+             M0.raw, M0.c1, M0.c2, V0.raw, V0.c1, V0.c2, ELVT, ULVT, SVT, HVT, SRAMVT]
+  - id: BEOL.offgrid.LEF
+    check: offgrid
+    value: 0.0005
+    layers: [M1, V1.raw, V1.c1, V1.c2, M2.raw, M2.c1, M2.c2, V2.raw, V2.c1, V2.c2,
+             M3, V3, M4, V4, M5, V5, M6, V6, M7, V7, M8, V8, M9, V9, M10, V10, M11,
+             V11, M12, V12, M13, V13, RDL]
+  - id: BACKSIDE.offgrid.LEF
+    check: offgrid
+    value: 0.0005
+    layers: [BV0.raw, BV0.c1, BV0.c2, BM1, BV1, BM2, BV2, BM3, BV3, BM4, BV4, BRDL]
+  - id: MARKER.offgrid.XV
+    check: offgrid
+    value: 0.0005
+    layers: [XVTGT, MEMARRAY, REDROW, REDCOL, MBIST, EFUSE]

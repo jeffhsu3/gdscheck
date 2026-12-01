@@ -21,6 +21,23 @@ PDKs
 * New: GT2N (``gt2n``), Georgia Tech's 2 nm nanosheet PDK with backside power delivery,
   as GT3 with its own values. Its tech LEF also covers the backside, which a
   ``backside`` suite checks from BV0 to BRDL.
+* New: XV2N (``xv2n``), an experimental mix-and-match 2 nm PDK on GT2N's stack with
+  overlay-corner via and implant suites (``p0``, ``p1_{opt,nom,pes}``,
+  ``p2_{opt,nom,pes}``, ``cell*``, ``chip``), DUV/EUV multi-patterning colouring and
+  odd-cycle checks (``mpt``, ``mpt_colored``), and memory redundancy/MBIST/eFuse checks
+  (``memory``).
+
+Checks
+~~~~~~
+
+* New: ``colorable``, multi-patterning ``k``-colourability and odd-cycle check on the
+  Euclidean conflict graph of merged regions.
+* ``max_space`` adds ``scope: chip`` with optional anisotropic ``dx``/``dy`` reach for
+  chip-level target coverage.
+* ``min_overlap`` adds ``shift`` with ``facing: x|y`` for borderless via landing under
+  worst-case overlay shift.
+* ``min_count`` / ``max_count`` / ``exact_count`` add ``layer_params: {when: <layer>}``
+  to gate count rules on the presence of a condition layer.
 
 v0.2.1 (2026-11-09)
 -------------------
