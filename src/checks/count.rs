@@ -68,7 +68,8 @@ impl Kind {
 
 /// `min_count` / `max_count` / `exact_count`: the number of regions of each layer on
 /// the chip.  One violation per layer out of bounds, anchored at its first region, or
-/// at the origin when it has none.
+/// at the origin when it has none.  An optional `layer_params: {when: <layer>}` gates
+/// the rule so it runs only when the condition layer is non-empty on the chip.
 pub fn run(
     kind: Kind,
     rule: &RuleDefinition,
@@ -76,6 +77,12 @@ pub fn run(
     dbu_to_um: f64,
     merged: &SharedCache,
 ) -> Vec<Violation> {
+    if let Some(wl) = rule.num("when") {
+        let wdt = rule.num("when_dt").unwrap_or(0.0);
+        if merged.regions(layout, wl as i16, wdt as i16).is_empty() {
+            return vec![];
+        }
+    }
     let mut out = Vec::new();
     for layer in &rule.layers {
         println!(

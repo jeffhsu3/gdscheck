@@ -736,7 +736,13 @@ fn halo_table(
                     | "exact_length"
             );
         let h = if dist && !inflating {
-            (merge::MIN_HALO_UM.max(rule.value) / dbu_to_um).ceil() as i32
+            let reach = rule.value
+                + if rule.check == "min_overlap" {
+                    rule.num("shift").map_or(0.0, |s| s + dbu_to_um)
+                } else {
+                    0.0
+                };
+            (merge::MIN_HALO_UM.max(reach) / dbu_to_um).ceil() as i32
         } else {
             halo_dbu
         };

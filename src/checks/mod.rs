@@ -22,6 +22,7 @@
 //! the tile drivers the families share and [`params`] the readers of a rule's params.
 
 pub mod area;
+pub mod color;
 pub mod count;
 pub mod density;
 pub mod edge_distance;
@@ -170,6 +171,8 @@ pub fn run_rule(
         // Net: what only the connect graph can answer.
         "antenna_ratio" => net::antenna::run(rule, layout, dbu_to_um, merged, conn),
         "max_nets_under" => net::nets_under::run(rule, layout, dbu_to_um, merged, conn),
+        // Multi-patterning: conflict-graph k-colourability.
+        "colorable" => color::run(rule, layout, dbu_to_um, merged),
         // Residual: what a rule forbids outright.
         "forbidden" => residual::run(rule, layout, dbu_to_um, merged),
         other => {

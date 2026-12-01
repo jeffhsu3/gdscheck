@@ -37,6 +37,8 @@ pub enum Scope {
     Polygon,
     /// Every edge of an edge layer.
     Edge,
+    /// Whole chip extent (bounding box of all drawn geometry), covered within `dx` × `dy`.
+    Chip,
 }
 
 pub fn run(
@@ -45,6 +47,23 @@ pub fn run(
     dbu_to_um: f64,
     merged: &SharedCache,
 ) -> Vec<Violation> {
+    let scope = match mode(rule, "max_space", "scope") {
+        Ok(None) | Ok(Some("part")) => Scope::Part,
+        Ok(Some("polygon")) => Scope::Polygon,
+        Ok(Some("edge")) => Scope::Edge,
+        Ok(Some("chip")) => Scope::Chip,
+        Ok(Some(other)) => {
+            eprintln!(
+                "[{}] max_space: scope can only be `part`, `polygon`, `edge` or `chip`, not `{other}`",
+                rule.id
+            );
+            return vec![];
+        }
+        Err(NotAWord) => return vec![],
+    };
+    if scope == Scope::Chip {
+        return run_chip(rule, layout, dbu_to_um, merged);
+    }
     if rule.layers.len() < 2 {
         eprintln!(
             "[{}] max_space needs two layers (target, reference)",
@@ -52,19 +71,6 @@ pub fn run(
         );
         return vec![];
     }
-    let scope = match mode(rule, "max_space", "scope") {
-        Ok(None) | Ok(Some("part")) => Scope::Part,
-        Ok(Some("polygon")) => Scope::Polygon,
-        Ok(Some("edge")) => Scope::Edge,
-        Ok(Some(other)) => {
-            eprintln!(
-                "[{}] max_space: scope can only be `part`, `polygon` or `edge`, not `{other}`",
-                rule.id
-            );
-            return vec![];
-        }
-        Err(NotAWord) => return vec![],
-    };
     if scope == Scope::Edge {
         return run_edges(rule, layout, dbu_to_um, merged);
     }
@@ -294,6 +300,98 @@ fn run_edges(
         ));
     }
     out
+}
+
+/// `scope: chip`: every point of the chip's bounding box must lie within `dx` (x) and
+/// `dy` (y) of `layers[0]` (defaulting to `rule.value` on both axes).  Designed for
+/// millimetre-scale in-die metrology / overlay-target coverage where tiling the reach
+/// across the die would touch hundreds of thousands of empty tiles.
+fn run_chip(
+    rule: &RuleDefinition,
+    layout: &FlatLayout,
+    dbu_to_um: f64,
+    merged: &SharedCache,
+) -> Vec<Violation> {
+    let Some(reference) = rule.layers.first() else {
+        eprintln!(
+            "[{}] max_space with `scope: chip` needs a target layer",
+            rule.id
+        );
+        return vec![];
+    };
+    let dx_um = rule.num("dx").unwrap_or(rule.value);
+    let dy_um = rule.num("dy").unwrap_or(rule.value);
+    if dx_um <= 0.0 || dy_um <= 0.0 {
+        eprintln!(
+            "[{}] max_space: dx ({dx_um}) and dy ({dy_um}) must be positive",
+            rule.id
+        );
+        return vec![];
+    }
+    println!(
+        "[{}] Checking chip extent covered within {:.2} x {:.2} µm of {}",
+        rule.id, dx_um, dy_um, reference.name
+    );
+    let Some((cx0, cy0, cx1, cy1)) = layout.bbox() else {
+        return vec![];
+    };
+    if cx1 <= cx0 || cy1 <= cy0 {
+        return vec![];
+    }
+    let dx_dbu = (dx_um / dbu_to_um).round();
+    let dy_dbu = (dy_um / dbu_to_um).round();
+    let rkey = (reference.gds_layer as i16, reference.gds_datatype as i16);
+    merged.ensure(layout, rkey.0, rkey.1);
+
+    let chip_poly = MergedPoly {
+        outer: smallvec::smallvec![
+            crate::merge::IntPoint::new(cx0 as i32, cy0 as i32),
+            crate::merge::IntPoint::new(cx1 as i32, cy0 as i32),
+            crate::merge::IntPoint::new(cx1 as i32, cy1 as i32),
+            crate::merge::IntPoint::new(cx0 as i32, cy1 as i32),
+        ],
+        holes: crate::merge::Holes::new(),
+    };
+
+    // Dilate each tile piece of the target layer by (dx, dy) and clip to the chip box,
+    // then union and subtract from the chip extent.
+    let mut grown_all: Vec<MergedPoly> = Vec::new();
+    let tile_dbu = merged.tile_dbu();
+    let labeled = crate::merge::stitch_labeled(&merged.tiles(rkey.0, rkey.1), tile_dbu);
+    for polys in labeled.by_tile.values() {
+        for (p, _) in polys {
+            let gx = crate::merge::grow_x(std::slice::from_ref(p), dx_dbu);
+            let gxy = crate::merge::grow_y(&gx, dy_dbu);
+            grown_all.extend(crate::merge::clip_to_box(gxy, cx0, cy0, cx1, cy1));
+        }
+    }
+
+    let gaps = if grown_all.is_empty() {
+        vec![chip_poly]
+    } else {
+        let covered = crate::merge::compose_tile(crate::merge::VirtualOp::Union, &[&grown_all]);
+        crate::merge::compose_tile(
+            crate::merge::VirtualOp::Difference,
+            &[std::slice::from_ref(&chip_poly), &covered],
+        )
+    };
+
+    gaps.iter()
+        .map(|g| {
+            let (mx, my) = crate::merge::representative_point(g);
+            let (x, y) = (mx * dbu_to_um, my * dbu_to_um);
+            Violation::point(
+                &rule.id,
+                "Chip coverage violation",
+                format!(
+                    "chip point at ({x:.4}, {y:.4}) µm has no {} within {dx_um:.2} x {dy_um:.2} µm",
+                    reference.name
+                ),
+                x,
+                y,
+            )
+        })
+        .collect()
 }
 
 #[cfg(test)]

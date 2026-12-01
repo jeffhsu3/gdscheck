@@ -355,12 +355,158 @@ fn net_keys(rule: &RuleDefinition, conn: &Connectivity, which: Net) -> (LayerKey
 }
 
 /// `min_overlap`: no two regions of the two layers overlapping by less than the value,
-/// read where they face each other across material of both.
+/// read where they face each other across material of both.  With `shift` (µm) and
+/// `facing` (`x` or `y`), shifts `layers[0]` by `±shift` along `facing` and requires
+/// the surviving overlap `(layers[1] & shifted layers[0])` to keep width `>= value`
+/// along `facing` (used for worst-case overlay shift on borderless vias).
 pub fn run_min_overlap(
     rule: &RuleDefinition,
     layout: &FlatLayout,
     dbu_to_um: f64,
     merged: &SharedCache,
 ) -> Vec<Violation> {
+    if let Some(shift_um) = rule.num("shift") {
+        return run_shifted_overlap(rule, layout, dbu_to_um, merged, shift_um);
+    }
     super::helper::run_overlap(rule, layout, dbu_to_um, merged)
+}
+
+fn run_shifted_overlap(
+    rule: &RuleDefinition,
+    layout: &FlatLayout,
+    dbu_to_um: f64,
+    merged: &SharedCache,
+    shift_um: f64,
+) -> Vec<Violation> {
+    use crate::geom::{Axis, width_pairs};
+    use crate::merge::{Core, VirtualOp, compose_tile, representative_point};
+    use rayon::prelude::*;
+
+    if rule.layers.len() < 2 {
+        eprintln!(
+            "[{}] min_overlap with `shift` needs two layers (metal, cut)",
+            rule.id
+        );
+        return vec![];
+    }
+    let Some(axis) = super::params::facing_axis(rule, "min_overlap") else {
+        return vec![];
+    };
+    let Some(axis) = axis else {
+        eprintln!(
+            "[{}] min_overlap with `shift` requires `facing: x` or `facing: y`",
+            rule.id
+        );
+        return vec![];
+    };
+    if shift_um < 0.0 {
+        eprintln!("[{}] min_overlap: shift ({shift_um}) must be >= 0", rule.id);
+        return vec![];
+    }
+    let metal = &rule.layers[0];
+    let cut = &rule.layers[1];
+    println!(
+        "[{}] Checking {} landed on {} >= {:.4} µm after +/-{:.4} µm shift",
+        rule.id, cut.name, metal.name, rule.value, shift_um
+    );
+    let mkey = (metal.gds_layer as i16, metal.gds_datatype as i16);
+    let ckey = (cut.gds_layer as i16, cut.gds_datatype as i16);
+    merged.ensure(layout, mkey.0, mkey.1);
+    merged.ensure(layout, ckey.0, ckey.1);
+
+    let limit = Limit::at_least(rule.value, dbu_to_um);
+    let shift_dbu = on_grid(shift_um / dbu_to_um, f64::round) as i32;
+    let shifts = match axis {
+        Axis::X => [(shift_dbu, 0), (-shift_dbu, 0)],
+        Axis::Y => [(0, shift_dbu), (0, -shift_dbu)],
+    };
+    let tile_dbu = merged.tile_dbu() as i64;
+    let mtiles_arc = merged.tiles(mkey.0, mkey.1);
+    let ctiles_arc = merged.tiles(ckey.0, ckey.1);
+    let mtiles = &*mtiles_arc;
+    let ctiles = &*ctiles_arc;
+
+    let coords: Vec<(i32, i32)> = ctiles.keys().copied().collect();
+    coords
+        .par_iter()
+        .flat_map(|&(tx, ty)| {
+            let cut_polys = ctiles[&(tx, ty)].as_slice();
+            let metal_polys = mtiles.get(&(tx, ty)).map_or(&[][..], |t| t.as_slice());
+            let core = Core {
+                x0: tx as i64 * tile_dbu,
+                y0: ty as i64 * tile_dbu,
+                x1: (tx as i64 + 1) * tile_dbu,
+                y1: (ty as i64 + 1) * tile_dbu,
+            };
+            let mut local = Vec::new();
+            for (dx, dy) in shifts {
+                let shifted: Vec<_> = metal_polys
+                    .iter()
+                    .map(|p| super::color::shift_poly(p, dx, dy))
+                    .collect();
+                let overlap = compose_tile(VirtualOp::Intersection, &[cut_polys, &shifted]);
+                for poly in &overlap {
+                    for (x1, y1, x2, y2, w_dbu) in
+                        width_pairs(poly, core, limit, None, false, false, 0, Some(axis))
+                    {
+                        let w = w_dbu * dbu_to_um;
+                        local.push(Violation::edge(
+                            &rule.id,
+                            "Minimum shifted overlap violation",
+                            format!(
+                                "{} landed on {} is {:.4} µm < {:.4} µm after +/-{:.4} µm shift at ({:.4}, {:.4})-({:.4}, {:.4}) µm",
+                                cut.name,
+                                metal.name,
+                                w,
+                                rule.value,
+                                shift_um,
+                                x1 * dbu_to_um,
+                                y1 * dbu_to_um,
+                                x2 * dbu_to_um,
+                                y2 * dbu_to_um
+                            ),
+                            x1 * dbu_to_um,
+                            y1 * dbu_to_um,
+                            x2 * dbu_to_um,
+                            y2 * dbu_to_um,
+                        ));
+                    }
+                }
+                // Flag any landed cut whose overlap with shifted metal vanished completely.
+                for c in cut_polys {
+                    let (mx, my) = representative_point(c);
+                    if !core.owns(mx, my) {
+                        continue;
+                    }
+                    if compose_tile(
+                        VirtualOp::Intersection,
+                        &[std::slice::from_ref(c), metal_polys],
+                    )
+                    .is_empty()
+                    {
+                        continue;
+                    }
+                    if compose_tile(
+                        VirtualOp::Intersection,
+                        &[std::slice::from_ref(c), &shifted],
+                    )
+                    .is_empty()
+                    {
+                        let (x, y) = (mx * dbu_to_um, my * dbu_to_um);
+                        local.push(Violation::point(
+                            &rule.id,
+                            "Minimum shifted overlap violation",
+                            format!(
+                                "{} loses all contact with {} after +/-{:.4} µm shift at ({x:.4}, {y:.4}) µm",
+                                cut.name, metal.name, shift_um
+                            ),
+                            x,
+                            y,
+                        ));
+                    }
+                }
+            }
+            local
+        })
+        .collect()
 }

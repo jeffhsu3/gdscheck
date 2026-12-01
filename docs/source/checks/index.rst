@@ -11,6 +11,7 @@ One chapter per check type, as referenced by the ``check:`` field of a deck rule
    :maxdepth: 1
 
    antenna_ratio
+   colorable
    exact_area
    exact_count
    exact_dim

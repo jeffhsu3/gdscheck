@@ -43,6 +43,12 @@ rather than nothing.
    lookup over the edge's own box grown by the limit, since an edge is not clipped to a
    tile.
 
+``scope: chip``
+   Whole-chip coverage from a single layer ``layers[0]``: every point of the layout
+   bounding box must lie within ``dx`` (default ``value``) in x and ``dy`` (default
+   ``value``) in y of some region of ``layers[0]``. Used for chip-level in-die overlay
+   target coverage (e.g. ``XV.TGT.1``) without inflating tile halos.
+
 Both region readings run on the tiled merge as core pieces — neither layer pays the
 value as a halo, and a dense reference such as the contacts on ties is never globally
 unioned.
@@ -60,7 +66,11 @@ Parameters
 ----------
 
 ``scope``
-   Optional. ``part`` (the default), ``polygon`` or ``edge``, as above.
+   Optional. ``part`` (the default), ``polygon``, ``edge``, or ``chip``, as above.
+
+``dx``, ``dy``
+   Optional anisotropic coverage distances in µm for ``scope: chip`` (each defaults to
+   ``value``).
 
 ``reach``
    Optional. ``square`` (the default) grows the reference by the value in each axis,

@@ -25,7 +25,10 @@ One or more. Each is counted on its own.
 Parameters
 ----------
 
-None.
+``when`` (under ``layer_params``)
+   Optional condition layer. When supplied, the count check is skipped if the condition
+   layer has no regions on the chip (e.g. requiring an eFuse bank only when repaired
+   memory arrays are present).
 
 
 Violation markers

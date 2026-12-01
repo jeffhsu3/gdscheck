@@ -35,7 +35,16 @@ Two layers, positional: every region of ``layers[0]`` against every region of
 Parameters
 ----------
 
-None beyond ``layers`` and ``value`` (µm, the minimum required overlap).
+``shift``
+   Optional distance in µm (requires ``facing: x`` or ``facing: y``). Shifts
+   ``layers[0]`` by ``+shift`` and ``-shift`` along the named axis, intersects each
+   shifted copy with ``layers[1]``, and checks that the remaining landed width along
+   that axis is at least ``value`` µm (and that no previously landed ``layers[1]``
+   region loses contact altogether). Used for borderless via landing rules under
+   worst-case overlay shift.
+
+``facing``
+   Required with ``shift``: ``x`` or ``y``.
 
 
 Violation markers
