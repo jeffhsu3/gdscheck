@@ -27,7 +27,7 @@ On top of that baseline, ``xv2n`` adds five sections:
   and BV2–BRDL via–metal edges.
 * **Section D — In-die overlay target coverage** (``xv_targets``, chip level): every
   point of the chip must lie within 3,250 µm (slit) × 5,500 µm (scan) of an ``XVTGT``
-  marker holding both layers of each cross-vendor alignment edge (``M12/V11`` and
+  marker containing a whole shape from each layer of a cross-vendor alignment edge (``M12/V11`` and
   ``BM3/BV2``).
 * **Section E — DUV/EUV multi-patterning colouring** (``mpt``, ``mpt_colored``):
   2-mask EUV LELE on ``M0``, ``V0``, ``V1``, ``M2``, ``V2`` (same-colour 14 nm,
@@ -35,7 +35,8 @@ On top of that baseline, ``xv2n`` adds five sections:
   on ``BV0`` (same-colour 44 nm, different-colour 32 nm). Physical wafer geometry is
   the union of uncoloured (datatype 0) and explicit colour masks (datatypes 1–2), so
   all baseline checks and connectivity work seamlessly on pre-coloured and uncoloured
-  layouts alike. Uncoloured layouts are checked for 2-colourability (odd-cycle
+  layouts alike. Uncoloured regions must meet the minimum possible spacing (12 nm EUV, 32 nm ArFi)
+  and are checked for 2-colourability (odd-cycle
   detection via :doc:`../checks/colorable`).
 * **Section F — Memory redundancy, MBIST/BISR wrapper, and eFuse**
   (``memory_common``, ``memory_{base,spares3,spares4,spares5}``, ``memory_chip``):

@@ -6,6 +6,7 @@
 #   EUV LELE (2 masks, dt 1..2): M0, V0, V1, M2, V2 (s_same = 14 nm, s_diff = 12 nm)
 #   DUV ArFi LELE (2 masks, dt 1..2): BV0 (s_same = 44 nm, s_diff = 32 nm)
 # Geometry inside XVTGT is metrology and exempt (via *.d virtual layers).
+# Unassigned regions below both the same- and different-mask limits have no legal colour.
 rules:
   # ---- M0 (ASML EUV, LELE, 2 masks) ----
   - id: M0.MP.SC.1
@@ -24,6 +25,10 @@ rules:
     check: min_notch
     layers: [M0.c2.d]
     value: 0.014
+  - id: M0.MP.DC.1
+    check: min_space
+    layers: [M0.raw.d]
+    value: 0.012
   - id: M0.MP.DC.1
     check: min_space
     layers: [M0.c1_only, M0.c2_only]
@@ -76,6 +81,10 @@ rules:
     value: 0.014
   - id: V0.MP.DC.1
     check: min_space
+    layers: [V0.raw.d]
+    value: 0.012
+  - id: V0.MP.DC.1
+    check: min_space
     layers: [V0.c1.d, V0.c2.d]
     value: 0.012
   - id: V0.MP.OV.1
@@ -114,6 +123,10 @@ rules:
     check: min_space
     layers: [V1.c2.d]
     value: 0.014
+  - id: V1.MP.DC.1
+    check: min_space
+    layers: [V1.raw.d]
+    value: 0.012
   - id: V1.MP.DC.1
     check: min_space
     layers: [V1.c1.d, V1.c2.d]
@@ -162,6 +175,10 @@ rules:
     check: min_notch
     layers: [M2.c2.d]
     value: 0.014
+  - id: M2.MP.DC.1
+    check: min_space
+    layers: [M2.raw.d]
+    value: 0.012
   - id: M2.MP.DC.1
     check: min_space
     layers: [M2.c1_only, M2.c2_only]
@@ -214,6 +231,10 @@ rules:
     value: 0.014
   - id: V2.MP.DC.1
     check: min_space
+    layers: [V2.raw.d]
+    value: 0.012
+  - id: V2.MP.DC.1
+    check: min_space
     layers: [V2.c1.d, V2.c2.d]
     value: 0.012
   - id: V2.MP.OV.1
@@ -252,6 +273,10 @@ rules:
     check: min_space
     layers: [BV0.c2.d]
     value: 0.044
+  - id: BV0.MP.DC.1
+    check: min_space
+    layers: [BV0.raw.d]
+    value: 0.032
   - id: BV0.MP.DC.1
     check: min_space
     layers: [BV0.c1.d, BV0.c2.d]

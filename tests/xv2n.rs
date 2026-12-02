@@ -479,6 +479,23 @@ fn target_die(targets: &[(f64, f64, bool)]) -> GdsLibrary {
 }
 
 #[test]
+fn target_must_contain_each_layers_geometry() {
+    for (left, valid) in [(100, false), (90, false), (80, true)] {
+        let layout = library(vec![
+            rect_nm(XVTGT, 0, [0, 0, 100, 100]),
+            rect_nm(M12, 0, [10, 10, 20, 20]),
+            rect_nm(V11, 0, [left, 20, left + 20, 40]),
+            rect_nm(BM3, 0, [left, 40, left + 20, 60]),
+            rect_nm(BV2, 0, [60, 60, 80, 80]),
+        ]);
+        let counts = run_decks(&layout, &["xv_targets"], 20.0);
+        for id in ["XV.TGT.1.M12_V11", "XV.TGT.1.BM3_BV2"] {
+            assert_eq!(hit(&counts, id) == 0, valid, "{left} nm: {counts:?}");
+        }
+    }
+}
+
+#[test]
 fn section_d_chip_overlay_target_coverage() {
     // Four targets at (2000, 3000), (6000, 3000), (2000, 9000), (6000, 9000) cover the
     // 8000 x 12000 um die within dx=3250 um, dy=5500 um.
@@ -625,6 +642,21 @@ fn section_e_euv_m0_lele_rules_and_odd_cycles() {
             3,
             "3-cycle at ox={ox}, tile_um={tile_um}"
         );
+    }
+}
+
+#[test]
+fn uncoloured_pairs_must_admit_at_least_one_mask_assignment() {
+    for (layer, id, limit) in [(M0, "M0.MP.DC.1", 24), (BV0, "BV0.MP.DC.1", 64)] {
+        // Half-nm units: test one grid step below and exactly at the spacing floor.
+        for gap in [limit - 1, limit] {
+            let layout = library(vec![
+                rect_dbu(layer, 0, [0, 0, 80, 24]),
+                rect_dbu(layer, 0, [0, 24 + gap, 80, 48 + gap]),
+            ]);
+            let counts = run_decks(&layout, &["mpt"], 20.0);
+            assert_eq!(hit(&counts, id) > 0, gap < limit, "{gap} DBU: {counts:?}");
+        }
     }
 }
 

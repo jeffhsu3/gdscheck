@@ -495,8 +495,8 @@ virtual_layers:
   BV4OutsideBRDL: BV4.d not_inside BRDL
 
   # Section D: valid cross-vendor overlay targets (XVTGT holding both layers of the edge)
-  TgtM12V11: XVTGT interacting M12 interacting V11
-  TgtBM3BV2: XVTGT interacting BM3 interacting BV2
+  TgtM12V11: XVTGT covering M12 covering V11
+  TgtBM3BV2: XVTGT covering BM3 covering BV2
 
   # Section E: DUV/EUV multi-patterning helper layers (XVTGT-exempt)
   M0.raw.d: M0.raw not_inside XVTGT
