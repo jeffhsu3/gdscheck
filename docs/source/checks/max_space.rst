@@ -44,10 +44,13 @@ rather than nothing.
    tile.
 
 ``scope: chip``
-   Whole-chip coverage from a single layer ``layers[0]``: every point of the layout
-   bounding box must lie within ``dx`` (default ``value``) in x and ``dy`` (default
+   Whole-chip coverage from a single layer ``layers[0]``: every point of the layout's
+   extent must lie within ``dx`` (default ``value``) in x and ``dy`` (default
    ``value``) in y of some region of ``layers[0]``. Used for chip-level in-die overlay
-   target coverage (e.g. ``XV.TGT.1``) without inflating tile halos.
+   target coverage (e.g. ``XV.TGT.1``) without inflating tile halos. The extent is the
+   top cell's box over every layer and label in the file, as KLayout's ``extent`` reads
+   it: a die whose far corner holds only a layer no rule reads, a boundary or an
+   undeclared layer, is that large however few layers the run loads.
 
 Both region readings run on the tiled merge as core pieces — neither layer pays the
 value as a halo, and a dense reference such as the contacts on ties is never globally

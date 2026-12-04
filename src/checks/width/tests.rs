@@ -270,6 +270,95 @@ fn a_pinch_is_a_minimum_violation_only() {
     assert_eq!(points(&v), 0);
 }
 
+/// `metric: projection` measures only walls that project onto each other, KLayout's
+/// `width(v, projection)`.  A 360 wide wire jogging up by 100 leaves 260 corner to
+/// corner at the step, and two squares meeting at a vertex pinch there: the euclidian
+/// default reports both, projection neither.  A wire 300 wide and a 45° bar's acute tip
+/// face across a shared stretch, and both metrics report them.
+#[test]
+fn metric_projection_drops_the_corner_and_the_pinch() {
+    let jog = GdsBoundary {
+        layer: A.0,
+        datatype: A.1,
+        xy: GdsPoint::vec(&[
+            (0, 0),
+            (1_000, 0),
+            (1_000, 100),
+            (2_000, 100),
+            (2_000, 460),
+            (1_000, 460),
+            (1_000, 360),
+            (0, 360),
+            (0, 0),
+        ]),
+        ..Default::default()
+    };
+    let corner = layout(vec![
+        (A, jog),
+        brect(A, 5_000, 0, 6_000, 1_000),
+        brect(A, 6_000, 1_000, 7_000, 2_000),
+    ]);
+    let m = cache();
+    let euclidian = run(
+        Kind::Min,
+        &rule("min_width", &[A], 0.36, &[]),
+        &corner,
+        DBU,
+        &m,
+    );
+    assert_eq!(points(&euclidian), 1, "{euclidian:?}");
+    assert!(
+        euclidian.iter().any(|v| (width_of(v) - 0.26).abs() < 1e-9),
+        "{euclidian:?}"
+    );
+    let named = [("metric", word("euclidian"))];
+    let v = run(
+        Kind::Min,
+        &rule("min_width", &[A], 0.36, &named),
+        &corner,
+        DBU,
+        &m,
+    );
+    assert_eq!(v.len(), euclidian.len());
+    let projection = [("metric", word("projection"))];
+    let v = run(
+        Kind::Min,
+        &rule("min_width", &[A], 0.36, &projection),
+        &corner,
+        DBU,
+        &m,
+    );
+    assert!(v.is_empty(), "{v:?}");
+
+    let tip = GdsBoundary {
+        layer: A.0,
+        datatype: A.1,
+        xy: GdsPoint::vec(&[
+            (10_000, 0),
+            (10_566, 0),
+            (12_566, 2_000),
+            (12_000, 2_000),
+            (10_000, 0),
+        ]),
+        ..Default::default()
+    };
+    let narrow = layout(vec![brect(A, 0, 0, 3_000, 300), (A, tip)]);
+    for params in [&[][..], &projection[..]] {
+        let v = run(
+            Kind::Min,
+            &rule("min_width", &[A], 0.36, params),
+            &narrow,
+            DBU,
+            &cache(),
+        );
+        assert!(v.iter().any(|v| width_of(v) == 0.3), "{params:?}: {v:?}");
+        assert!(
+            v.iter().any(|v| v.message.contains("(10.0000, 0.0000)")),
+            "{params:?}: {v:?}"
+        );
+    }
+}
+
 /// `angle: bent` reads the 45° runs alone; `length` binds any rule to runs longer than
 /// so much.  A 45° bar 600 across beside a straight bar 400 wide: the bent rule at 0.7
 /// sees the diagonal and not the straight bar, a plain rule at 0.5 the reverse, and a
@@ -343,6 +432,16 @@ fn a_malformed_width_rule_reports_nothing() {
     let m = cache();
     let ok = run(Kind::Min, &rule("min_width", &[A], 0.5, &[]), &lay, DBU, &m);
     assert_eq!(ok.len(), 2);
+    for metric in [word("square"), num(1.0)] {
+        let v = run(
+            Kind::Min,
+            &rule("min_width", &[A], 0.5, &[("metric", metric)]),
+            &lay,
+            DBU,
+            &m,
+        );
+        assert!(v.is_empty(), "{v:?}");
+    }
     let v = run(
         Kind::Min,
         &rule("min_width", &[A], 0.5, &[("angle", word("steep"))]),
@@ -544,6 +643,7 @@ fn oblique_45_thin_trace_flags_both_walls() {
         0,
         None,
         None,
+        true,
     );
     assert_eq!(v.len(), 2, "got {}", v.len());
 }
@@ -569,6 +669,7 @@ fn oblique_45_wide_trace_is_clean() {
         0,
         None,
         None,
+        true,
     );
     assert!(v.is_empty(), "got {}", v.len());
 }
@@ -606,6 +707,7 @@ fn chamfered_corner_narrows_against_the_opposite_wall() {
             0,
             None,
             None,
+            true,
         )
     };
     // 860 DBU rule: the 500-wide strip violates, and the marker spans the gap.
@@ -645,6 +747,7 @@ fn max_width_square_flags_four_walls() {
         0,
         None,
         None,
+        true,
     );
     assert_eq!(v.len(), 4, "got {}", v.len());
 }

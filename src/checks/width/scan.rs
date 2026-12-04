@@ -37,32 +37,43 @@ pub(super) fn scan_widths(
     min_run: i64,
     walls: Option<&WallFilter>,
     axis: Option<Axis>,
+    corners: bool,
 ) -> Vec<Violation> {
-    width_pairs(poly, core, limit, walls, oblique_only, mixed, min_run, axis)
-        .into_iter()
-        .map(|(x1, y1, x2, y2, w_dbu)| {
-            let w = w_dbu * dbu_to_um;
-            Violation::edge(
-                rule_id,
-                label,
-                format!(
-                    "{}: width {:.4} µm {} {:.4} µm at ({:.4}, {:.4})-({:.4}, {:.4}) µm",
-                    layer,
-                    w,
-                    cmp,
-                    limit_um,
-                    x1 * dbu_to_um,
-                    y1 * dbu_to_um,
-                    x2 * dbu_to_um,
-                    y2 * dbu_to_um
-                ),
+    width_pairs(
+        poly,
+        core,
+        limit,
+        walls,
+        oblique_only,
+        mixed,
+        min_run,
+        axis,
+        corners,
+    )
+    .into_iter()
+    .map(|(x1, y1, x2, y2, w_dbu)| {
+        let w = w_dbu * dbu_to_um;
+        Violation::edge(
+            rule_id,
+            label,
+            format!(
+                "{}: width {:.4} µm {} {:.4} µm at ({:.4}, {:.4})-({:.4}, {:.4}) µm",
+                layer,
+                w,
+                cmp,
+                limit_um,
                 x1 * dbu_to_um,
                 y1 * dbu_to_um,
                 x2 * dbu_to_um,
-                y2 * dbu_to_um,
-            )
-        })
-        .collect()
+                y2 * dbu_to_um
+            ),
+            x1 * dbu_to_um,
+            y1 * dbu_to_um,
+            x2 * dbu_to_um,
+            y2 * dbu_to_um,
+        )
+    })
+    .collect()
 }
 
 /// Points where a layer's own material narrows to nothing: two pieces of it meeting at
@@ -223,6 +234,7 @@ pub fn run_width(
     mixed: bool,
     min_run_dbu: i64,
     axis: Option<Axis>,
+    corners: bool,
 ) -> Vec<Violation> {
     let mut violations = Vec::new();
     let tile = merged.tile_dbu() as i64;
@@ -292,10 +304,12 @@ pub fn run_width(
                     y1: (ty as i64 + 1) * tile,
                 };
                 let mut pinches: Vec<Violation> = Vec::new();
-                // A pinch narrows the layer along no one axis.
+                // A pinch narrows the layer along no one axis, between walls that do
+                // not project onto each other.
                 if !oblique_only
                     && min_run_dbu == 0
                     && axis.is_none()
+                    && corners
                     && matches!(limit, Limit::AtLeast(_))
                 {
                     for (px, py) in pinch_points(polys) {
@@ -333,6 +347,7 @@ pub fn run_width(
                             min_run_dbu,
                             None,
                             axis,
+                            corners,
                         )
                     })
                     .collect();
@@ -566,6 +581,7 @@ pub fn run_gate(
                     min_run,
                     Some(&walls),
                     None,
+                    true,
                 ));
             }
             out.into_iter()

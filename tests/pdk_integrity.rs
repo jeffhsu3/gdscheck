@@ -243,7 +243,7 @@ fn every_mode_word_is_one_its_check_knows() {
         ("angle", &["bent"]),
         ("diode", &["with", "without"]),
         ("facing", &["x", "y", "none"]),
-        ("metric", &["euclidian", "square", "sidewall"]),
+        ("metric", &["euclidian", "projection", "square", "sidewall"]),
         ("net", &["same", "different", "connected"]),
         (
             "op",

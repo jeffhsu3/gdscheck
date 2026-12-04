@@ -32,11 +32,14 @@ Runs the shared facing-edge width scan (:doc:`shared with max_width and exact_wi
   well against the straight wall opposite — is measured at its closest approach.
 - **Corner pass**: two facing walls whose projections do not overlap — the steps of a
   jog, the two stubs either side of a chamfer — are measured from the near end of one to
-  the near end of the other, as KLayout's euclidian metric reads them.
+  the near end of the other, as KLayout's euclidian metric reads them. Off under
+  ``metric: projection``.
 - **Pinches and acute corners**: a vertex the layer touches itself at (two pieces corner
   to corner, a notch tip on a straight wall, a contour through one point twice) is a
   width of zero, reported as a point; so is a corner with less than a right angle of
-  material in it, since the wedge narrows to nothing at the tip.
+  material in it, since the wedge narrows to nothing at the tip. Under ``metric:
+  projection`` a pinch is no width, while an acute corner still is: its two walls
+  project onto each other.
 
 A width is only reported once its projected overlap between the two walls is real (not
 just touching at a point), and only from the tile whose core contains the gap's midpoint,
@@ -77,6 +80,13 @@ Parameters
    along their run by its width, so the shared stretch understates the bend. With a
    length required, the readings that have none (across a corner, at a pinch or acute
    tip, between a chamfer and a wall) are off. Optional, defaults to ``0``.
+
+``metric``
+   ``euclidian`` (the default) or ``projection``. Under ``projection`` only walls that
+   project onto each other are a width, KLayout's ``width(v, projection)``: the corner
+   pass and the pinches are off, and the sweeps, the 45° runs, the chamfers and the
+   acute corners read as before. XV2N's ``M12.W.1`` is written so, and a 360 nm wire
+   that jogs by 100 nm, leaving 260 nm corner to corner at the step, is clean. Optional.
 
 ``facing``
    ``x`` reads only the walls facing each other across x (vertical walls, a horizontal

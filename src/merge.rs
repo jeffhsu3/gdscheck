@@ -2704,6 +2704,7 @@ fn compose_edge_tile(
                             true,
                             0,
                             None,
+                            true,
                         )
                     })
                     .map(|(x1, y1, x2, y2, _)| Edge {

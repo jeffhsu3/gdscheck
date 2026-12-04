@@ -135,6 +135,12 @@ pub fn run(
     let Some(axis) = facing_axis(rule, kind.width_name()) else {
         return vec![];
     };
+    // `metric: projection` measures only walls that project onto each other, KLayout's
+    // `width(v, projection)`: the readings across a corner and at a pinch, between walls
+    // that share no stretch, are off.
+    let Some(corners) = euclidian(rule, kind.width_name()) else {
+        return vec![];
+    };
     // A chamfer facing a straight wall has no single width to be too large or unequal,
     // so only a minimum reads the mixed pass.
     let (oblique_only, mixed) = (bent, kind == Kind::Min && !bent);
@@ -151,7 +157,25 @@ pub fn run(
         mixed,
         min_run_dbu,
         axis,
+        corners,
     )
+}
+
+/// Whether a width rule reads under the `euclidian` metric, its default, or under
+/// `projection`; `None` if the rule is malformed.
+fn euclidian(rule: &RuleDefinition, name: &str) -> Option<bool> {
+    match super::params::mode(rule, name, "metric") {
+        Ok(None) | Ok(Some("euclidian")) => Some(true),
+        Ok(Some("projection")) => Some(false),
+        Ok(Some(other)) => {
+            eprintln!(
+                "[{}] {name}: metric can only be `euclidian` or `projection`, not `{other}`",
+                rule.id
+            );
+            None
+        }
+        Err(super::params::NotAWord) => None,
+    }
 }
 
 /// The width of `layers[0]` between the walls it shares with the boundary of

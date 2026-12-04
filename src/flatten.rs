@@ -101,12 +101,15 @@ impl Transform {
 }
 
 /// The bounding box of a cell's own geometry and of everything it instantiates, in
-/// the cell's coordinates, over every layer.  Memoised per cell.
+/// the cell's coordinates, over every layer; with `labels`, its labels count as points
+/// of it, as they do for KLayout's cell box.  Memoised per cell, so one memo serves one
+/// `labels`.
 fn cell_bbox(
     cell_name: &str,
     cell_map: &HashMap<&str, &GdsStruct>,
     memo: &mut HashMap<String, Option<(i64, i64, i64, i64)>>,
     depth: u32,
+    labels: bool,
 ) -> Option<(i64, i64, i64, i64)> {
     if let Some(b) = memo.get(cell_name) {
         return *b;
@@ -144,15 +147,18 @@ fn cell_bbox(
                         grow(p.x as i64, p.y as i64, p.x as i64, p.y as i64);
                     }
                 }
+                GdsElement::GdsTextElem(t) if labels => {
+                    grow(t.xy.x as i64, t.xy.y as i64, t.xy.x as i64, t.xy.y as i64);
+                }
                 GdsElement::GdsStructRef(sr) => {
-                    if let Some(cb) = cell_bbox(&sr.name, cell_map, memo, depth + 1) {
+                    if let Some(cb) = cell_bbox(&sr.name, cell_map, memo, depth + 1, labels) {
                         let tr = Transform::from_strans(sr.strans.as_ref(), sr.xy.x, sr.xy.y);
                         let (x0, y0, x1, y1) = placed_bbox(&tr, cb);
                         grow(x0, y0, x1, y1);
                     }
                 }
                 GdsElement::GdsArrayRef(ar) => {
-                    if let Some(cb) = cell_bbox(&ar.name, cell_map, memo, depth + 1) {
+                    if let Some(cb) = cell_bbox(&ar.name, cell_map, memo, depth + 1, labels) {
                         let (cols, rows) = (ar.cols as i32, ar.rows as i32);
                         let col_dx = (ar.xy[1].x - ar.xy[0].x) / cols;
                         let col_dy = (ar.xy[1].y - ar.xy[0].y) / cols;
@@ -211,7 +217,7 @@ impl Waiving<'_> {
             if !w.matches_cell(cell) {
                 continue;
             }
-            if let Some(cb) = cell_bbox(cell, cell_map, &mut self.boxes, 0) {
+            if let Some(cb) = cell_bbox(cell, cell_map, &mut self.boxes, 0, false) {
                 let (x0, y0, x1, y1) = placed_bbox(transform, cb);
                 out.push_waived_instance(crate::layout::WaivedInstance {
                     cell: cell.to_string(),
@@ -444,6 +450,7 @@ pub fn flatten_to_elems(
         waivers,
         boxes: HashMap::new(),
     };
+    out.set_extent(cell_bbox(topcell, &cell_map, &mut HashMap::new(), 0, true));
     flatten_cell(
         topcell,
         &cell_map,

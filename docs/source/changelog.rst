@@ -33,7 +33,10 @@ Checks
 * New: ``colorable``, multi-patterning ``k``-colourability and odd-cycle check on the
   Euclidean conflict graph of merged regions.
 * ``max_space`` adds ``scope: chip`` with optional anisotropic ``dx``/``dy`` reach for
-  chip-level target coverage.
+  chip-level target coverage. The chip is the top cell's extent over every layer and
+  label in the file, as KLayout's ``extent``, whichever layers the run loads.
+* ``min_width`` adds ``metric: projection``, KLayout's ``width(v, projection)``: walls
+  that share no stretch, across a corner or at a pinch, are not a width.
 * ``min_overlap`` adds ``shift`` with ``facing: x|y`` for borderless via landing under
   worst-case overlay shift.
 * ``min_count`` / ``max_count`` / ``exact_count`` add ``layer_params: {when: <layer>}``

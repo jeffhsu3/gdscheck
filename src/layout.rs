@@ -199,6 +199,9 @@ pub struct FlatLayout {
     /// The box of every shape, in DBU, once something asked; cleared by an insert.
     /// Thirty density rules each walked ten million contacts to find the chip.
     bbox: std::sync::OnceLock<Option<(i64, i64, i64, i64)>>,
+    /// The top cell's extent over every layer and label of the file, in DBU, as the
+    /// flattener found it before dropping the layers no rule reads.
+    extent: Option<(i64, i64, i64, i64)>,
 }
 
 /// A placed instance of a cell a PDK waiver names: its cell and the bounding box of
@@ -249,7 +252,24 @@ impl FlatLayout {
             w.x1 *= k;
             w.y1 *= k;
         }
+        if let Some(e) = &mut self.extent {
+            let k = i64::from(k);
+            *e = (e.0 * k, e.1 * k, e.2 * k, e.3 * k);
+        }
         self.bbox = std::sync::OnceLock::new();
+    }
+
+    /// Record the top cell's extent over the whole file: every layer, read by a rule
+    /// or not, and every label.
+    pub fn set_extent(&mut self, extent: Option<(i64, i64, i64, i64)>) {
+        self.extent = extent;
+    }
+
+    /// The layout's extent as KLayout's `extent` reads it: the top cell's box over every
+    /// layer and label of the file, whichever layers the rules being run load.  Falls
+    /// back to [`FlatLayout::bbox`] for a layout built shape by shape.
+    pub fn extent(&self) -> Option<(i64, i64, i64, i64)> {
+        self.extent.or_else(|| self.bbox())
     }
 
     pub fn insert(&mut self, layer: i16, datatype: i16, boundary: GdsBoundary) {

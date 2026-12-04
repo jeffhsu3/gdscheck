@@ -511,7 +511,9 @@ fn complement<T: Copy + PartialOrd>(covered: &[(T, T)], lo: T, hi: T) -> Vec<(T,
 /// kept, since that stretch is the thing being measured.  With a run required, the
 /// readings that have none (across a corner, at a pinch, at an acute tip, between a
 /// chamfer and a wall) are off.  So are they, and the 45° runs, on one `axis`: only the
-/// sweep across that axis runs.
+/// sweep across that axis runs.  Without `corners`, the reading across a corner is off
+/// alone: two walls that share no stretch do not project onto each other, which is
+/// KLayout's `projection` metric.
 ///
 /// The arithmetic is exact.  Coordinates are integers, so an axis-aligned span is one,
 /// and an oblique span - a square root - is compared squared, as a ratio of two integers
@@ -529,6 +531,7 @@ pub fn width_pairs(
     mixed: bool,
     min_run: i64,
     axis: Option<Axis>,
+    corners: bool,
 ) -> Vec<(f64, f64, f64, f64, f64)> {
     facing_pairs(
         poly,
@@ -540,6 +543,7 @@ pub fn width_pairs(
         min_run,
         Between::Material,
         axis,
+        corners,
     )
 }
 
@@ -568,6 +572,7 @@ pub fn notch_pairs(
         min_run,
         Between::Empty,
         axis,
+        false,
     )
 }
 
@@ -582,6 +587,7 @@ fn facing_pairs(
     min_run: i64,
     between: Between,
     axis: Option<Axis>,
+    corners: bool,
 ) -> Vec<(f64, f64, f64, f64, f64)> {
     let mut out = Vec::new();
     let empty = between == Between::Empty;
@@ -777,7 +783,9 @@ fn facing_pairs(
         && min_run == 0
         && matches!(limit, Limit::AtLeast(_))
     {
-        corner_widths(&vedges, &hedges, core, &mut push_edge, limit);
+        if corners {
+            corner_widths(&vedges, &hedges, core, &mut push_edge, limit);
+        }
         acute_corners(poly, core, &mut push_edge);
     }
     oblique_widths(
@@ -2298,7 +2306,7 @@ mod width_tests {
             x1: 1_000_000,
             y1: 1_000_000,
         };
-        width_pairs(p, core, limit, None, false, true, 0, None).len()
+        width_pairs(p, core, limit, None, false, true, 0, None, true).len()
     }
 
     /// 0.15 / 0.001 is 149.99999999999997 in floating point.  That is 150 on the grid,
@@ -2360,6 +2368,7 @@ mod width_tests {
                 true,
                 run,
                 None,
+                true,
             )
         };
         // Both 150-high stretches beside the stub, two walls each.
@@ -2408,7 +2417,7 @@ mod wall_filter_tests {
             x1: 1_000_000,
             y1: 1_000_000,
         };
-        width_pairs(body, core, limit, Some(f), false, false, 0, None)
+        width_pairs(body, core, limit, Some(f), false, false, 0, None, true)
     }
 
     /// A poly stripe 300 tall crossing a channel mask 200 wide: the stripe's two long

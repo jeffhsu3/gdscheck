@@ -302,8 +302,10 @@ fn run_edges(
     out
 }
 
-/// `scope: chip`: every point of the chip's bounding box must lie within `dx` (x) and
-/// `dy` (y) of `layers[0]` (defaulting to `rule.value` on both axes).  Designed for
+/// `scope: chip`: every point of the chip's extent must lie within `dx` (x) and `dy`
+/// (y) of `layers[0]` (defaulting to `rule.value` on both axes).  The extent is the top
+/// cell's over the whole file, as KLayout's `extent` reads it, so it does not shrink
+/// when the decks being run read fewer layers.  Designed for
 /// millimetre-scale in-die metrology / overlay-target coverage where tiling the reach
 /// across the die would touch hundreds of thousands of empty tiles.
 fn run_chip(
@@ -332,7 +334,7 @@ fn run_chip(
         "[{}] Checking chip extent covered within {:.2} x {:.2} µm of {}",
         rule.id, dx_um, dy_um, reference.name
     );
-    let Some((cx0, cy0, cx1, cy1)) = layout.bbox() else {
+    let Some((cx0, cy0, cx1, cy1)) = layout.extent() else {
         return vec![];
     };
     if cx1 <= cx0 || cy1 <= cy0 {

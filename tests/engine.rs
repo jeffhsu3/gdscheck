@@ -111,6 +111,58 @@ fn flatten_resolves_refs_arrays_and_rotation() {
     );
 }
 
+/// The extent is the top cell's box over the whole file, as KLayout's `extent` reads it:
+/// a layer the run does not load, a shape deep in the hierarchy and a label all count,
+/// where the loaded shapes' own box covers only what was kept.  A run that reads one
+/// layer still measures the die the file draws.
+#[test]
+fn flatten_records_the_extent_of_every_layer_and_label() {
+    let rect = |layer: i16, x0: i32, y0: i32, x1: i32, y1: i32| {
+        GdsElement::GdsBoundary(GdsBoundary {
+            layer,
+            datatype: 0,
+            xy: GdsPoint::vec(&[(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]),
+            ..Default::default()
+        })
+    };
+    let mut child = GdsStruct::new("CHILD");
+    child.elems.push(rect(9, 0, 0, 10, 10));
+    let mut top = GdsStruct::new("TOP");
+    top.elems.push(rect(1, 0, 0, 100, 100));
+    top.elems.push(GdsElement::GdsStructRef(GdsStructRef {
+        name: "CHILD".into(),
+        xy: GdsPoint::new(500, 0),
+        ..Default::default()
+    }));
+    top.elems.push(GdsElement::GdsTextElem(gds21::GdsTextElem {
+        string: "far".into(),
+        layer: 8,
+        texttype: 0,
+        xy: GdsPoint::new(-300, 700),
+        ..Default::default()
+    }));
+    let mut lib = GdsLibrary::new("EXTENT");
+    lib.structs = vec![child, top];
+
+    let only_1: HashSet<(i16, i16)> = [(1, 0)].into_iter().collect();
+    let mut layout = flatten_to_elems("TOP", &lib, Some(&only_1), &[]);
+    assert_eq!(layout.bbox(), Some((0, 0, 100, 100)));
+    assert_eq!(layout.extent(), Some((-300, 0, 510, 700)));
+    let everything = flatten_to_elems("TOP", &lib, None, &[]);
+    assert_eq!(everything.extent(), Some((-300, 0, 510, 700)));
+    // Read in a DBU twice as fine, the extent scales with the shapes.
+    layout.scale(2);
+    assert_eq!(layout.extent(), Some((-600, 0, 1020, 1400)));
+    // A layout built shape by shape has no file behind it: its extent is its shapes'.
+    let mut built = FlatLayout::new();
+    built.insert_xy(
+        1,
+        0,
+        &GdsPoint::vec(&[(0, 0), (5, 0), (5, 5), (0, 5), (0, 0)]),
+    );
+    assert_eq!(built.extent(), Some((0, 0, 5, 5)));
+}
+
 // ---------------------------------------------------------------------------
 // Deck / suite resolution (src/pdk.rs: load_deck / load_suite)
 // ---------------------------------------------------------------------------

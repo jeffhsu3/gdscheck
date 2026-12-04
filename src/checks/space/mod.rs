@@ -447,7 +447,7 @@ fn run_shifted_overlap(
                 let overlap = compose_tile(VirtualOp::Intersection, &[cut_polys, &shifted]);
                 for poly in &overlap {
                     for (x1, y1, x2, y2, w_dbu) in
-                        width_pairs(poly, core, limit, None, false, false, 0, Some(axis))
+                        width_pairs(poly, core, limit, None, false, false, 0, Some(axis), true)
                     {
                         let w = w_dbu * dbu_to_um;
                         local.push(Violation::edge(
