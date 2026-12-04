@@ -4,6 +4,9 @@
 
 # Section B (backside): width / space / area / rectangle rules for BV2 through BRDL.
 # Geometry inside an XVTGT marker is metrology, not circuit, and is exempt (via *.d).
+# A metal's width reads under the projection metric, as XV2N's `width(v, projection)`:
+# walls that share no stretch, the steps of a jog or two wires meeting at a corner, are
+# not a width.
 rules:
   # BV2 (ASML ArFi, 38 nm resolution)
   - id: BV2.W.1
@@ -32,6 +35,8 @@ rules:
     check: min_width
     layers: [BM3.d]
     value: 0.36
+    params:
+      metric: projection
   - id: BM3.S.1
     check: min_space
     layers: [BM3.d]
@@ -94,6 +99,8 @@ rules:
     check: min_width
     layers: [BM4.d]
     value: 0.36
+    params:
+      metric: projection
   - id: BM4.S.1
     check: min_space
     layers: [BM4.d]
@@ -156,6 +163,8 @@ rules:
     check: min_width
     layers: [BRDL.d]
     value: 1.6
+    params:
+      metric: projection
   - id: BRDL.S.1
     check: min_space
     layers: [BRDL.d]

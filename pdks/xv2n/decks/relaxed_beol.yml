@@ -4,6 +4,9 @@
 
 # Section B (frontside): width / space / area / rectangle rules for V11 through RDL.
 # Geometry inside an XVTGT marker is metrology, not circuit, and is exempt (via *.d).
+# A metal's width reads under the projection metric, as XV2N's `width(v, projection)`:
+# walls that share no stretch, the steps of a jog or two wires meeting at a corner, are
+# not a width.
 rules:
   # V11 (ASML ArFi, 38 nm resolution)
   - id: V11.W.1
@@ -32,6 +35,8 @@ rules:
     check: min_width
     layers: [M12.d]
     value: 0.36
+    params:
+      metric: projection
   - id: M12.S.1
     check: min_space
     layers: [M12.d]
@@ -94,6 +99,8 @@ rules:
     check: min_width
     layers: [M13.d]
     value: 0.36
+    params:
+      metric: projection
   - id: M13.S.1
     check: min_space
     layers: [M13.d]
@@ -156,6 +163,8 @@ rules:
     check: min_width
     layers: [RDL.d]
     value: 1.6
+    params:
+      metric: projection
   - id: RDL.S.1
     check: min_space
     layers: [RDL.d]

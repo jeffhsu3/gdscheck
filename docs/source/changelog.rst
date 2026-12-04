@@ -23,7 +23,7 @@ PDKs
   ``backside`` suite checks from BV0 to BRDL.
 * New: XV2N (``xv2n``), an experimental mix-and-match 2 nm PDK on GT2N's stack with
   overlay-corner via and implant suites (``p0``, ``p1_{opt,nom,pes}``,
-  ``p2_{opt,nom,pes}``, ``cell*``, ``chip``), DUV/EUV multi-patterning colouring and
+  ``p2_{opt,nom,pes}``, ``cell*``, ``chip*``), DUV/EUV multi-patterning colouring and
   odd-cycle checks (``mpt``, ``mpt_colored``), and memory redundancy/MBIST/eFuse checks
   (``memory``).
 

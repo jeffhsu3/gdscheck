@@ -7,6 +7,8 @@
 #   DUV ArFi LELE (2 masks, dt 1..2): BV0 (s_same = 44 nm, s_diff = 32 nm)
 # Geometry inside XVTGT is metrology and exempt (via *.d virtual layers).
 # Unassigned regions below both the same- and different-mask limits have no legal colour.
+# DC.1 reports two masks drawn edge to edge, as XV2N's `separation` does: a stitch
+# overlaps, and an abutment is a different-colour space of nothing.
 rules:
   # ---- M0 (ASML EUV, LELE, 2 masks) ----
   - id: M0.MP.SC.1
@@ -33,6 +35,8 @@ rules:
     check: min_space
     layers: [M0.c1_only, M0.c2_only]
     value: 0.012
+    params:
+      abutting: report
   - id: M0.MP.ST.1
     check: min_width
     layers: [M0.st]
@@ -87,6 +91,8 @@ rules:
     check: min_space
     layers: [V0.c1.d, V0.c2.d]
     value: 0.012
+    params:
+      abutting: report
   - id: V0.MP.OV.1
     check: forbidden
     layers: [V0.c1.d, V0.c2.d]
@@ -131,6 +137,8 @@ rules:
     check: min_space
     layers: [V1.c1.d, V1.c2.d]
     value: 0.012
+    params:
+      abutting: report
   - id: V1.MP.OV.1
     check: forbidden
     layers: [V1.c1.d, V1.c2.d]
@@ -183,6 +191,8 @@ rules:
     check: min_space
     layers: [M2.c1_only, M2.c2_only]
     value: 0.012
+    params:
+      abutting: report
   - id: M2.MP.ST.1
     check: min_width
     layers: [M2.st]
@@ -237,6 +247,8 @@ rules:
     check: min_space
     layers: [V2.c1.d, V2.c2.d]
     value: 0.012
+    params:
+      abutting: report
   - id: V2.MP.OV.1
     check: forbidden
     layers: [V2.c1.d, V2.c2.d]
@@ -281,6 +293,8 @@ rules:
     check: min_space
     layers: [BV0.c1.d, BV0.c2.d]
     value: 0.032
+    params:
+      abutting: report
   - id: BV0.MP.OV.1
     check: forbidden
     layers: [BV0.c1.d, BV0.c2.d]

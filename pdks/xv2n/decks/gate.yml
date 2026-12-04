@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# GATE, as XV2N's baseline reads it (xv2n-pdk tech/gt2n_baseline.drc.in).  GATE.2 is
+# KLayout's `space(500.nm, projection).with_angle(90).without_distance(28.nm)`: two
+# gates facing each other across x, less than 500 nm apart, must be exactly 28 nm apart.
+# gt2n's deck reads the 42 nm pitch on an absolute grid and up to 1 µm; XV2N compares
+# facing gates only, so a row drawn in any frame passes, and the outer edges of a cell's
+# first and last gate face nothing.  The second GATE.2 rule takes every gap under 500 nm
+# and lets through those `GateAtPitch` fills, which are no wider than 28 nm; the first
+# reports those narrower than 28 nm.
+rules:
+  - id: GATE.1
+    check: exact_width
+    layers: [GATE]
+    value: 0.014
+    params:
+      facing: x
+  - id: GATE.2
+    check: min_space
+    layers: [GATE]
+    value: 0.028
+    params:
+      facing: x
+  - id: GATE.2
+    check: min_notch
+    layers: [GATE]
+    value: 0.028
+    params:
+      facing: x
+  - id: GATE.2
+    check: min_space
+    layers: [GATE]
+    value: 0.5
+    params:
+      facing: x
+    layer_params:
+      gap_outside: GateAtPitch
+  - id: GATE.4
+    check: forbidden
+    layers: [GATEBent]
+    value: 0.0

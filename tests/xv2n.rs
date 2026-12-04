@@ -20,6 +20,7 @@ use std::collections::BTreeMap;
 
 // GDS layer numbers from pdks/xv2n/pdk.yml (coordinates below are in half-nm DBUs via nm*2).
 const ACT: i16 = 2;
+const GATE: i16 = 3;
 const NSEL: i16 = 6;
 const PSEL: i16 = 7;
 const BPR: i16 = 8;
@@ -27,6 +28,8 @@ const VBPR: i16 = 9;
 const SDCON: i16 = 10;
 const VSD: i16 = 11;
 const M0: i16 = 20;
+const V0: i16 = 22;
+const M1: i16 = 25;
 const M11: i16 = 75;
 const V11: i16 = 77;
 const M12: i16 = 80;
@@ -46,6 +49,8 @@ const BM2: i16 = 940;
 const BV2: i16 = 950;
 const BM3: i16 = 960;
 const BRDL: i16 = 1000;
+/// Declared in the layer table and read by no deck.
+const BOUNDARY: (i16, i16) = (235, 250);
 
 /// Axis-aligned rectangle with coordinates in **half-nm** units (0.5 nm DBU).
 fn rect_dbu(layer: i16, dt: i16, [x0, y0, x1, y1]: [i32; 4]) -> GdsElement {
@@ -926,5 +931,229 @@ fn section_f_memory_spares_and_collar_scale_across_profiles(
             "{s} should fail MEM.RED.COL.3"
         );
         assert!(hit(&c, "MEM.BIST.2") > 0, "{s} should fail MEM.BIST.2");
+    }
+}
+
+// ===========================================================================
+// Readings matched to XV2N's KLayout deck
+// ===========================================================================
+
+/// GATE.2 is XV2N's: two gates facing each other across x, less than 500 nm apart, must
+/// be exactly 28 nm apart.  A row at the 42 nm pitch passes wherever it is drawn, and a
+/// gap of 500 nm or more is no pair at all.
+#[test]
+fn gate_2_compares_facing_gates_in_any_frame() {
+    // Five 14 nm gates at the 42 nm pitch, centred 3.5 nm off every multiple of 42 nm.
+    let row: Vec<_> = (0..5)
+        .map(|i| rect_dbu(GATE, 0, [84 * i + 7, 0, 84 * i + 35, 200]))
+        .collect();
+    let c = run_decks(&library(row), &["gate"], 20.0);
+    assert!(
+        c.is_empty(),
+        "an off-grid row at the pitch is clean, got {c:?}"
+    );
+
+    // Two gates `gap` half-nm apart.
+    for (gap, fails) in [
+        (55, true),
+        (56, false),
+        (57, true),
+        (200, true),
+        (999, true),
+        (1000, false),
+        (1400, false),
+    ] {
+        let pair = library(vec![
+            rect_dbu(GATE, 0, [0, 0, 28, 200]),
+            rect_dbu(GATE, 0, [28 + gap, 0, 56 + gap, 200]),
+        ]);
+        let c = run_decks(&pair, &["gate"], 20.0);
+        assert_eq!(
+            hit(&c, "GATE.2") > 0,
+            fails,
+            "gap {} nm: {c:?}",
+            gap as f64 / 2.0
+        );
+    }
+    // Gates that do not face each other across x are no pair.
+    let diagonal = library(vec![
+        rect_nm(GATE, 0, [0, 0, 14, 100]),
+        rect_nm(GATE, 0, [114, 110, 128, 210]),
+    ]);
+    assert_eq!(hit(&run_decks(&diagonal, &["gate"], 20.0), "GATE.2"), 0);
+}
+
+/// A relaxed metal's width reads under the projection metric, as XV2N's
+/// `width(v, projection)`: a 360 nm wire jogging by 100 nm leaves 260 nm corner to
+/// corner at the step and is no width violation, nor are two wires meeting at a corner,
+/// which M12.S.2 reports instead.
+#[test]
+fn section_b_metal_width_reads_projection() {
+    let jog = |layer| {
+        poly_nm(
+            layer,
+            0,
+            &[
+                (0, 0),
+                (1000, 0),
+                (1000, 100),
+                (2000, 100),
+                (2000, 460),
+                (1000, 460),
+                (1000, 360),
+                (0, 360),
+            ],
+        )
+    };
+    let c = run_decks(
+        &library(vec![jog(M12), jog(BM3)]),
+        &["relaxed_beol", "relaxed_backside"],
+        20.0,
+    );
+    assert!(c.is_empty(), "a jogged 360 nm wire is clean, got {c:?}");
+
+    let corner = library(vec![
+        rect_nm(M12, 0, [0, 0, 2000, 360]),
+        rect_nm(M12, 0, [2000, 360, 4000, 720]),
+    ]);
+    let c = run_decks(&corner, &["relaxed_beol"], 20.0);
+    assert_eq!(hit(&c, "M12.W.1"), 0, "{c:?}");
+    assert!(hit(&c, "M12.S.2") > 0, "{c:?}");
+}
+
+/// XV.TGT.1 measures the die the file draws: the top cell's extent over every layer and
+/// label, as KLayout's `extent`.  A die whose far corner holds only a layer the target
+/// rules do not read - M1, a boundary layer no deck reads, a layer the PDK does not
+/// name, a label - is that large, whichever decks the run selects.
+#[test]
+fn section_d_chip_extent_is_the_whole_file() {
+    let grid = [
+        (2000.0, 3000.0, true),
+        (6000.0, 3000.0, true),
+        (2000.0, 9000.0, true),
+        (6000.0, 9000.0, true),
+    ];
+    let far = [
+        rect_um(M1, 0, [10000.0, 0.0, 10000.02, 0.02]),
+        rect_um(BOUNDARY.0, BOUNDARY.1, [0.0, 0.0, 10000.0, 12000.0]),
+        rect_um(777, 0, [10000.0, 0.0, 10000.02, 0.02]),
+        GdsElement::GdsTextElem(gds21::GdsTextElem {
+            string: "far".into(),
+            layer: M12,
+            texttype: 0,
+            xy: GdsPoint::new(20_000_000, 0),
+            ..Default::default()
+        }),
+    ];
+    for shape in far {
+        let mut lib = target_die(&grid);
+        lib.structs[0].elems.push(shape.clone());
+        for c in [
+            run_decks(&lib, &["xv_targets"], 20.0),
+            run_suite(&lib, "chip", 20.0),
+        ] {
+            assert!(hit(&c, "XV.TGT.1.M12_V11") > 0, "{shape:?}: {c:?}");
+            assert!(hit(&c, "XV.TGT.1.BM3_BV2") > 0, "{shape:?}: {c:?}");
+        }
+    }
+}
+
+/// DC.1 reads two masks drawn edge to edge as a different-colour space of nothing, as
+/// XV2N's `separation` does; a stitch overlaps and is ST.1's, and a via overlap OV.1's.
+#[test]
+fn section_e_abutting_masks_are_a_different_colour_space() {
+    let kiss = library(vec![
+        rect_nm(M0, 1, [0, 0, 40, 12]),
+        rect_nm(M0, 2, [40, 0, 80, 12]),
+        rect_nm(V0, 1, [0, 1000, 14, 1012]),
+        rect_nm(V0, 2, [14, 1000, 28, 1012]),
+    ]);
+    let c = run_decks(&kiss, &["mpt"], 20.0);
+    assert!(hit(&c, "M0.MP.DC.1") > 0, "{c:?}");
+    assert!(hit(&c, "M0.MP.ST.1") > 0, "{c:?}");
+    assert!(hit(&c, "V0.MP.DC.1") > 0, "{c:?}");
+    assert!(hit(&c, "V0.MP.OV.1") > 0, "{c:?}");
+
+    let overlap = library(vec![
+        rect_nm(M0, 1, [0, 0, 40, 12]),
+        rect_nm(M0, 2, [24, 0, 64, 12]),
+        rect_nm(V0, 1, [0, 1000, 14, 1012]),
+        rect_nm(V0, 2, [7, 1000, 21, 1012]),
+    ]);
+    let c = run_decks(&overlap, &["mpt"], 20.0);
+    assert_eq!(hit(&c, "M0.MP.DC.1"), 0, "{c:?}");
+    assert_eq!(hit(&c, "M0.MP.ST.1"), 0, "{c:?}");
+    assert_eq!(hit(&c, "V0.MP.DC.1"), 0, "{c:?}");
+    assert!(hit(&c, "V0.MP.OV.1") > 0, "{c:?}");
+}
+
+/// A spare band spans its array when each short edge touches one of the array's, as
+/// XV2N's `not_interacting` reads it: a band that overhangs the array past its long
+/// side, or lies against it outside, still spans it, and ROW.2 reports where it lies.
+#[test]
+fn section_f_spare_band_spans_when_its_short_edges_touch() {
+    let band = |y0: f64, y1: f64| {
+        library(vec![
+            rect_um(MEMARRAY, 0, [0.0, 0.0, 6.0, 6.0]),
+            rect_um(REDROW, 0, [0.0, y0, 6.0, y1]),
+            rect_um(REDCOL, 0, [0.0, 0.0, 0.252, 6.0]),
+            rect_um(MBIST, 0, [-0.5, -1.5, 6.5, 6.5]),
+        ])
+    };
+    for (y0, y1) in [(-0.1, 0.236), (-0.336, 0.0)] {
+        let c = run_decks(&band(y0, y1), &["memory_common", "memory_base"], 20.0);
+        assert!(hit(&c, "MEM.RED.ROW.2") > 0, "{y0}..{y1}: {c:?}");
+        assert_eq!(hit(&c, "MEM.RED.ROW.4"), 0, "{y0}..{y1}: {c:?}");
+    }
+    // Short of the array's right side: ROW.4.
+    let short = library(vec![
+        rect_um(MEMARRAY, 0, [0.0, 0.0, 6.0, 6.0]),
+        rect_um(REDROW, 0, [0.0, 0.0, 5.0, 0.336]),
+        rect_um(REDCOL, 0, [0.0, 0.0, 0.252, 6.0]),
+        rect_um(MBIST, 0, [-0.5, -0.5, 6.5, 6.5]),
+    ]);
+    let c = run_decks(&short, &["memory_common", "memory_base"], 20.0);
+    assert!(hit(&c, "MEM.RED.ROW.4") > 0, "{c:?}");
+}
+
+/// Every profile and corner has a chip suite: the block suite with MEM.FUSE.1, and with
+/// XV.TGT.1 where the profile binds a cross-vendor edge (P1, P2; not P0).  The P1 cell
+/// suites run each overlay corner without memory or chip rules.
+#[test]
+fn chip_and_cell_suites_cover_every_profile_and_corner() {
+    let mut lib = target_die(&[(2000.0, 3000.0, true)]);
+    lib.structs[0]
+        .elems
+        .extend(memory_macro(0.336, 0.252, 0.5, false));
+    for (suite, targets) in [
+        ("chip_p0", false),
+        ("chip_p1_opt", true),
+        ("chip", true),
+        ("chip_p1_pes", true),
+        ("chip_p2_opt", true),
+        ("chip_p2_nom", true),
+        ("chip_p2_pes", true),
+    ] {
+        let c = run_suite(&lib, suite, 20.0);
+        assert_eq!(hit(&c, "MEM.FUSE.1"), 1, "{suite}: {c:?}");
+        assert_eq!(hit(&c, "XV.TGT.1.M12_V11") > 0, targets, "{suite}: {c:?}");
+        assert_eq!(hit(&c, "XV.TGT.1.BM3_BV2") > 0, targets, "{suite}: {c:?}");
+    }
+    for suite in ["p0", "p1_opt", "p2_pes", "cell_p1_opt", "cell_p1_pes"] {
+        let c = run_suite(&lib, suite, 20.0);
+        assert!(
+            c.keys()
+                .all(|k| !k.starts_with("XV.TGT") && k != "MEM.FUSE.1"),
+            "{suite}: {c:?}"
+        );
+    }
+    // The P1 cell suites read their own corner: V11 enclosed 12 nm by M12 along x is
+    // short only at the pessimistic corner's 19 nm.
+    for (enc_dbu, opt, pes) in [(24, false, true), (38, false, false)] {
+        let lib = v11_m12_en_fixture(enc_dbu);
+        let o = run_suite(&lib, "cell_p1_opt", 20.0);
+        let p = run_suite(&lib, "cell_p1_pes", 20.0);
+        assert_eq!(hit(&o, "V11.M12.EN.1") > 0, opt, "opt {enc_dbu}: {o:?}");
+        assert_eq!(hit(&p, "V11.M12.EN.1") > 0, pes, "pes {enc_dbu}: {p:?}");
     }
 }

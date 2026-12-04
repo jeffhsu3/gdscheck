@@ -6,8 +6,10 @@
 # 2 nm nanosheet + backside-power stack, where some layers are exposed on Canon's
 # FPA-6400ES6a KrF scanner and the rest on ASML EUV / ArFi / KrF tools.
 #
-# Source of truth: fake_pdk/tech/xv2n.toml (profiles P0/P1/P2, corners opt/nom/pes).
-# Unchanged FEOL, MOL, M0-M11, and BV0-BM2 decks are shared with gt3 and gt2n.
+# Source of truth: xv2n-pdk, tech/xv2n.toml and tech/gt2n_baseline.drc.in, tech digest
+# 052555c0884f (profiles P0/P1/P2, corners opt/nom/pes).
+# Unchanged FEOL, MOL, M0-M11, and BV0-BM2 decks are shared with gt3 and gt2n, except
+# GATE, whose GATE.2 is XV2N's (decks/gate.yml).
 # XV2N adds:
 #   - Section B/C relaxed-pitch layer rules and overlay-corner via rules (V11-RDL,
 #     BV2-BRDL), exempting XVTGT metrology markers;
@@ -48,6 +50,12 @@ suites:
   - name: cell
     path: suites/cell.yml
     description: Cell-level P1 nominal (standard cells, skips abutment/memory/chip rules)
+  - name: cell_p1_opt
+    path: suites/cell_p1_opt.yml
+    description: Cell-level P1 optimistic overlay corner
+  - name: cell_p1_pes
+    path: suites/cell_p1_pes.yml
+    description: Cell-level P1 pessimistic overlay corner
   - name: cell_p0
     path: suites/cell_p0.yml
     description: Cell-level P0 all-ASML reference (GT2N standard-cell baseline)
@@ -63,6 +71,24 @@ suites:
   - name: chip
     path: suites/chip.yml
     description: Chip-level P1 nominal (adds XV.TGT.1 target coverage and MEM.FUSE.1)
+  - name: chip_p0
+    path: suites/chip_p0.yml
+    description: Chip-level P0 all-ASML reference (adds MEM.FUSE.1)
+  - name: chip_p1_opt
+    path: suites/chip_p1_opt.yml
+    description: Chip-level P1 optimistic corner (adds XV.TGT.1 and MEM.FUSE.1)
+  - name: chip_p1_pes
+    path: suites/chip_p1_pes.yml
+    description: Chip-level P1 pessimistic corner (adds XV.TGT.1 and MEM.FUSE.1)
+  - name: chip_p2_opt
+    path: suites/chip_p2_opt.yml
+    description: Chip-level P2 optimistic corner (adds XV.TGT.1 and MEM.FUSE.1)
+  - name: chip_p2_nom
+    path: suites/chip_p2_nom.yml
+    description: Chip-level P2 nominal corner (adds XV.TGT.1 and MEM.FUSE.1)
+  - name: chip_p2_pes
+    path: suites/chip_p2_pes.yml
+    description: Chip-level P2 pessimistic corner (adds XV.TGT.1 and MEM.FUSE.1)
   - name: mpt
     path: suites/mpt.yml
     description: DUV/EUV multi-patterning colouring rules (M0, V0, V1, M2, V2, BV0)
@@ -84,8 +110,8 @@ decks:
     path: ../gt2n/decks/vbpr.yml
     description: Via BPR to SDCON
   - name: gate
-    path: ../gt2n/decks/gate.yml
-    description: Gate
+    path: decks/gate.yml
+    description: Gate (GATE.2 as XV2N reads it, facing gates only)
   - name: dummy
     path: ../gt2n/decks/dummy.yml
     description: Diffusion-break gate marker
@@ -347,8 +373,9 @@ virtual_layers:
   BV0: BV0.raw or BV0.c1 or BV0.c2
 
   # Baseline GT2N derived layers
-  GateRun: GATE grow_x 0.5 shrink_x 0.5
-  GateMissing: GateRun not (GATE grow_x 0.014)
+  # GATE.2: a gap between two gates is at the pitch where the gates, grown by half of
+  # 28 nm each way, fill it.
+  GateAtPitch: GATE grow_x 0.014
   GatePoly: GATE not GCUT
   GateNoDummy: GATE not DUMMY
   BPRBent: BPR not_rectangle
@@ -550,12 +577,15 @@ virtual_layers:
   MemArray.edges: MEMARRAY edges
   MemArrayVEdges: MemArray.edges with_angle min 90.0 max 90.0
   MemArrayHEdges: MemArray.edges with_angle min 0.0 max 0.0
+  # ROW.4 / COL.4: a spare band spans the array when each of its short edges touches
+  # one of the array's, as XV2N's `not_interacting` reads it.  A band that sticks out
+  # of the array past its long side still spans it; ROW.2 / COL.2 report the overhang.
   RedRow.edges: REDROW edges
   RedRowVEdges: RedRow.edges with_angle min 90.0 max 90.0
-  RedRowShortEdges: RedRowVEdges not MemArrayVEdges
+  RedRowShortEdges: RedRowVEdges not_interacting_edges MemArrayVEdges
   RedCol.edges: REDCOL edges
   RedColHEdges: RedCol.edges with_angle min 0.0 max 0.0
-  RedColShortEdges: RedColHEdges not MemArrayHEdges
+  RedColShortEdges: RedColHEdges not_interacting_edges MemArrayHEdges
   MbistOrphan: MBIST not_overlapping MEMARRAY
   MbistCollar: MBIST not MEMARRAY
   MbistFlush: MBIST not_interacting MbistCollar
